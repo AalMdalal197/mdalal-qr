@@ -22,12 +22,16 @@ h1{margin:0;font-size:28px;font-weight:900}
 .tip{background:#141414;border-inline-start:5px solid #ffd60a;border-radius:10px;padding:12px 14px;max-width:360px;font-size:16px;line-height:1.7;text-align:start}
 @keyframes in{from{opacity:0;transform:scale(.85)}}
 .n{display:inline-block;background:#ffd60a;color:#000;border-radius:8px;padding:0 8px;font-size:14px;margin-inline-end:6px;vertical-align:middle}
+.big{display:none;background:#fff;border-radius:22px;padding:18px;box-shadow:0 0 0 8px #ff3b30}
+.big img{display:block;width:min(42vh,70vw);height:auto;image-rendering:pixelated}
+body.screen .big{display:block}body.screen .pulse{display:none}
+body.screen h1{font-size:44px}body.screen .item{font-size:clamp(40px,7vw,80px)}body.screen .tip{font-size:24px;max-width:900px}body.screen .p{font-size:22px;max-width:700px}body.screen .lbl{font-size:28px}body.screen .logo{font-size:18px}
 footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;font-size:12px}
 </style></head><body>
 <main>
   <div class="logo">MDALAL SAFETY · آل مدلل</div>
   <section id="wait" style="display:flex;flex-direction:column;align-items:center;gap:18px">
-    <h1 id="w-t"></h1><div class="pulse"></div><p class="p" id="w-p"></p>
+    <h1 id="w-t"></h1><div class="big"><img src="qr-code.png" alt="QR"></div><div class="pulse"></div><p class="p" id="w-p"></p>
   </section>
   <section id="ana" style="display:none;flex-direction:column;align-items:center;gap:18px">
     <div class="ring"></div><h1 id="a-t"></h1><div class="bar"><i id="bar"></i></div>
@@ -37,11 +41,12 @@ footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;fo
 <footer>STAY SAFE · 125</footer>
 <script>
 const TOPIC='mdalal-9978aa4af5b589f9';
-const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',at:'عم نحلّل…',one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
-en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',at:'Analysing…',one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
+const SCREEN=/[?&]screen/.test(location.search);if(SCREEN)document.body.classList.add('screen');
+const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
+en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
 const $=id=>document.getElementById(id);
-function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];$('w-t').textContent=T.wt;$('w-p').textContent=T.wp;$('a-t').textContent=T.at}
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];$('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at}
 setLang(lang);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let lastT=0,timer=null;
