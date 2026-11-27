@@ -26,6 +26,11 @@ h1{margin:0;font-size:28px;font-weight:900}
 .big img{display:block;width:min(42vh,70vw);height:auto;image-rendering:pixelated}
 body.screen .big{display:block}body.screen .pulse{display:none}
 body.screen h1{font-size:44px}body.screen .item{font-size:clamp(40px,7vw,80px)}body.screen .tip{font-size:24px;max-width:900px}body.screen .p{font-size:22px;max-width:700px}body.screen .lbl{font-size:28px}body.screen .logo{font-size:18px}
+.wr{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px}
+.wr textarea{width:100%;min-height:110px;background:#0d0d0d;color:#fff;border:2px solid #333;border-radius:14px;padding:14px;font:inherit;font-size:22px;resize:none;outline:none}
+.wr textarea:focus{border-color:#ffd60a}
+.wr button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:14px 22px;background:#ff3b30;color:#fff;width:100%}
+.done{display:none;flex-direction:column;align-items:center;gap:14px}
 footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;font-size:12px}
 </style></head><body>
 <main>
@@ -37,21 +42,32 @@ footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;fo
     <div class="ring"></div><h1 id="a-t"></h1><div class="bar"><i id="bar"></i></div>
   </section>
   <section class="rev" id="rev"></section>
+  <section class="wr" id="wr"><h1 id="r-t"></h1><p class="p" id="r-p"></p><textarea id="ta" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button id="r-b"></button></section>
+  <section class="done" id="dn"><div style="font-size:54px">✓</div><h1 id="d-t"></h1><p class="p" id="d-p"></p></section>
 </main>
 <footer>STAY SAFE · 125</footer>
 <script>
 const TOPIC='mdalal-9978aa4af5b589f9';
 const SCREEN=/[?&]screen/.test(location.search);if(SCREEN)document.body.classList.add('screen');
-const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
-en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
+const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',rt:'تمرين تركيز',rp:'فكّر بأي شي: خطر، اسم، مكان، رقم… واكتبو هون. ما حدا غيرك رح يشوفو.',rb:'خلصت، امحيه',dt:'انمحى',dp:'خلّي الصورة براسك، وما تقول لحدا.',one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
+en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',rt:'Focus test',rp:'Think of anything: a hazard, a name, a place, a number… and type it here. Nobody but you will see it.',rb:'Done, erase it',dt:'Erased',dp:'Keep the picture in your head and tell nobody.',one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
 const $=id=>document.getElementById(id);
-function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];$('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at}
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];$('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at;$('r-t').textContent=T.rt;$('r-p').textContent=T.rp;$('r-b').textContent=T.rb;$('d-t').textContent=T.dt;$('d-p').textContent=T.dp}
 setLang(lang);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let lastT=0,timer=null;
-function view(v){$('wait').style.display=v==='wait'?'flex':'none';$('ana').style.display=v==='ana'?'flex':'none';$('rev').style.display=v==='rev'?'flex':'none'}
+let lastT=0,timer=null,wrote=false;
+/* الفكرة الحرّة: الكلمة بتنبعت للمدرب قبل ما تنمحي */
+const DEV=Math.random().toString(36).slice(2,7);let sentV='',deb=null;
+function sendW(txt){txt=(txt||'').trim();if(!txt||txt===sentV)return;sentV=txt;
+  const body=JSON.stringify({v:1,w:txt,d:DEV,t:Date.now()});
+  try{if(navigator.sendBeacon&&navigator.sendBeacon('https://ntfy.sh/'+TOPIC+'-w',body))return}catch(e){}
+  fetch('https://ntfy.sh/'+TOPIC+'-w',{method:'POST',body,keepalive:true}).catch(()=>{})}
+document.addEventListener('DOMContentLoaded',()=>{});
+
+function view(v){$('wr').style.display=v==='wr'?'flex':'none';$('dn').style.display=v==='dn'?'flex':'none';$('wait').style.display=v==='wait'?'flex':'none';$('ana').style.display=v==='ana'?'flex':'none';$('rev').style.display=v==='rev'?'flex':'none'}
 function handle(m,instant){if(!m||!m.t||m.t<=lastT)return;lastT=m.t;clearTimeout(timer);
+  if(m.mode==='write'){if(m.lang&&TX[m.lang])setLang(m.lang);if(SCREEN){view('wait');return}if(!wrote){view('wr')}else view('dn');return}
   if(m.clear||!m.items||!m.items.length){view('wait');return}
   if(m.lang&&TX[m.lang])setLang(m.lang);
   const T=TX[lang],many=m.items.length>1;
@@ -59,6 +75,9 @@ function handle(m,instant){if(!m||!m.t||m.t<=lastT)return;lastT=m.t;clearTimeout
   if(instant){view('rev');return}
   view('ana');$('bar').style.transition='none';$('bar').style.width='0';void $('bar').offsetWidth;$('bar').style.transition='width 2.6s linear';$('bar').style.width='100%';
   timer=setTimeout(()=>{view('rev');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},2800)}
+$('ta').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>sendW($('ta').value),1800)});
+$('r-b').onclick=()=>{const v=$('ta').value;if(!v.trim()){$('ta').focus();return}clearTimeout(deb);sendW(v);$('ta').value='';$('ta').blur();wrote=true;view('dn')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sendW($('ta').value)});
 function parse(line){try{const e=JSON.parse(line);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
 /* أول ما تنفتح: جيب آخر رسالة من آخر 15 دقيقة */
 fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=15m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m)last=m});if(last)handle(last,false)}).catch(()=>{}).finally(listen);
