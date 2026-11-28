@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Safety Check · اختبار السلامة</title>
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:system-ui,'Noto Naskh Arabic','Segoe UI',sans-serif}
@@ -16,70 +18,96 @@ h1{margin:0;font-size:28px;font-weight:900}
 @keyframes pu{50%{opacity:.25;transform:scale(.7)}}
 .bar{width:min(320px,80vw);height:8px;background:#1a1a1a;border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#ff3b30;transition:width 2.6s linear}
-.rev{display:none;flex-direction:column;gap:14px;align-items:center;width:100%}
+.sec{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:440px}
+.sec.on{display:flex}
 .lbl{color:#ffd60a;font-size:15px;font-weight:700}
 .item{font-size:clamp(30px,9vw,46px);font-weight:900;color:#ff3b30;line-height:1.25;animation:in .6s ease-out both}
 .tip{background:#141414;border-inline-start:5px solid #ffd60a;border-radius:10px;padding:12px 14px;max-width:360px;font-size:16px;line-height:1.7;text-align:start}
 @keyframes in{from{opacity:0;transform:scale(.85)}}
 .n{display:inline-block;background:#ffd60a;color:#000;border-radius:8px;padding:0 8px;font-size:14px;margin-inline-end:6px;vertical-align:middle}
+input,textarea{width:100%;background:#0d0d0d;color:#fff;border:2px solid #333;border-radius:14px;padding:14px;font:inherit;font-size:20px;outline:none}
+textarea{min-height:110px;resize:none}
+input:focus,textarea:focus{border-color:#ffd60a}
+.fl{width:100%;text-align:start;color:#bdbdbd;font-size:14px;margin-bottom:-8px}
+.go{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:14px 22px;background:#ff3b30;color:#fff;width:100%}
 .big{display:none;background:#fff;border-radius:22px;padding:18px;box-shadow:0 0 0 8px #ff3b30}
 .big img{display:block;width:min(42vh,70vw);height:auto;image-rendering:pixelated}
+/* الكتابة التلقائية */
+.paper{position:relative;background:#f5f1e6;border-radius:6px;padding:34px 30px;min-width:min(560px,86vw);box-shadow:0 10px 40px rgba(0,0,0,.6);transform:rotate(-1.2deg)}
+.paper:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 38px,rgba(30,80,160,.18) 38px 40px);border-radius:6px}
+.hw{position:relative;color:#13235b;font-family:'Aref Ruqaa','Caveat','Segoe Script',cursive;font-size:clamp(40px,9vw,92px);line-height:1.3;white-space:pre-wrap;word-break:break-word;clip-path:inset(0 0 0 100%)}
+html[dir=ltr] .hw{font-family:'Caveat','Aref Ruqaa','Segoe Script',cursive;clip-path:inset(0 100% 0 0)}
+.hw.go2{animation:wr var(--dur,2.6s) steps(28) forwards}
+@keyframes wr{to{clip-path:inset(0 0 0 0)}}
+.pen{font-size:34px;opacity:.85}
 body.screen .big{display:block}body.screen .pulse{display:none}
 body.screen h1{font-size:44px}body.screen .item{font-size:clamp(40px,7vw,80px)}body.screen .tip{font-size:24px;max-width:900px}body.screen .p{font-size:22px;max-width:700px}body.screen .lbl{font-size:28px}body.screen .logo{font-size:18px}
-.wr{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px}
-.wr textarea{width:100%;min-height:110px;background:#0d0d0d;color:#fff;border:2px solid #333;border-radius:14px;padding:14px;font:inherit;font-size:22px;resize:none;outline:none}
-.wr textarea:focus{border-color:#ffd60a}
-.wr button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:14px 22px;background:#ff3b30;color:#fff;width:100%}
-.done{display:none;flex-direction:column;align-items:center;gap:14px}
 footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;font-size:12px}
 </style></head><body>
 <main>
   <div class="logo">MDALAL SAFETY · آل مدلل</div>
-  <section id="wait" style="display:flex;flex-direction:column;align-items:center;gap:18px">
-    <h1 id="w-t"></h1><div class="big"><img src="qr-code.png" alt="QR"></div><div class="pulse"></div><p class="p" id="w-p"></p>
-  </section>
-  <section id="ana" style="display:none;flex-direction:column;align-items:center;gap:18px">
-    <div class="ring"></div><h1 id="a-t"></h1><div class="bar"><i id="bar"></i></div>
-  </section>
-  <section class="rev" id="rev"></section>
-  <section class="wr" id="wr"><h1 id="r-t"></h1><p class="p" id="r-p"></p><textarea id="ta" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button id="r-b"></button></section>
-  <section class="done" id="dn"><div style="font-size:54px">✓</div><h1 id="d-t"></h1><p class="p" id="d-p"></p></section>
+  <section class="sec on" id="wait"><h1 id="w-t"></h1><div class="big"><img src="qr-code.png" alt="QR"></div><div class="pulse"></div><p class="p" id="w-p"></p></section>
+  <section class="sec" id="ana"><div class="ring"></div><h1 id="a-t"></h1><div class="bar"><i id="bar"></i></div></section>
+  <section class="sec" id="rev"></section>
+  <section class="sec" id="wr"><h1 id="r-t"></h1><p class="p" id="r-p"></p><textarea id="ta" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="go" id="r-b"></button></section>
+  <section class="sec" id="ask"><h1 id="k-t"></h1><p class="p" id="k-p"></p><div class="fl" id="k-nl"></div><input id="kn" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false"><div class="fl" id="k-wl"></div><textarea id="kw" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="go" id="k-b"></button></section>
+  <section class="sec" id="dn"><div style="font-size:54px">✓</div><h1 id="d-t"></h1><p class="p" id="d-p"></p></section>
+  <section class="sec" id="aw"><div class="pen">✍️</div><div class="paper"><div class="hw" id="hw"></div></div></section>
 </main>
 <footer>STAY SAFE · 125</footer>
 <script>
 const TOPIC='mdalal-9978aa4af5b589f9';
 const SCREEN=/[?&]screen/.test(location.search);if(SCREEN)document.body.classList.add('screen');
-const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',rt:'تمرين تركيز',rp:'فكّر بأي شي: خطر، اسم، مكان، رقم… واكتبو هون. ما حدا غيرك رح يشوفو.',rb:'خلصت، امحيه',dt:'انمحى',dp:'خلّي الصورة براسك، وما تقول لحدا.',one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
-en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',rt:'Focus test',rp:'Think of anything: a hazard, a name, a place, a number… and type it here. Nobody but you will see it.',rb:'Done, erase it',dt:'Erased',dp:'Keep the picture in your head and tell nobody.',one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
+const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',
+ rt:'تمرين تركيز',rp:'فكّر بأي شي: خطر، اسم، مكان، رقم… واكتبو هون. ما حدا غيرك رح يشوفو.',rb:'خلصت، امحيه',dt:'انمحى',dp:'خلّي الصورة براسك، وما تقول لحدا.',
+ kt:'سؤال سرّي',kp:'ما حدا رح يشوف جوابك، ولا المدرب. بس تخلص، امحيه.',knl:'إسمك الأول',kwl:'أكتر شي بيخوّفك بالبيت أو بالشغل؟',kb:'خلصت، امحيه',
+ one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
+en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',
+ rt:'Focus test',rp:'Think of anything: a hazard, a name, a place, a number… and type it here. Nobody but you will see it.',rb:'Done, erase it',dt:'Erased',dp:'Keep the picture in your head and tell nobody.',
+ kt:'Secret question',kp:'Nobody will see your answer, not even the trainer. When you finish, erase it.',knl:'Your first name',kwl:'What scares you most at home or at work?',kb:'Done, erase it',
+ one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
 const $=id=>document.getElementById(id);
-function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];$('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at;$('r-t').textContent=T.rt;$('r-p').textContent=T.rp;$('r-b').textContent=T.rb;$('d-t').textContent=T.dt;$('d-p').textContent=T.dp}
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];
+  $('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at;
+  $('r-t').textContent=T.rt;$('r-p').textContent=T.rp;$('r-b').textContent=T.rb;$('d-t').textContent=T.dt;$('d-p').textContent=T.dp;
+  $('k-t').textContent=T.kt;$('k-p').textContent=T.kp;$('k-nl').textContent=T.knl;$('k-wl').textContent=T.kwl;$('k-b').textContent=T.kb}
 setLang(lang);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let lastT=0,timer=null,wrote=false;
-/* الفكرة الحرّة: الكلمة بتنبعت للمدرب قبل ما تنمحي */
+let lastT=0,timer=null,wrote=false,asked=false;
+function view(v){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===v))}
+
+/* إرسال الكلمة للمدرب (قبل ما تنمحي) */
 const DEV=Math.random().toString(36).slice(2,7);let sentV='',deb=null;
-function sendW(txt){txt=(txt||'').trim();if(!txt||txt===sentV)return;sentV=txt;
-  const body=JSON.stringify({v:1,w:txt,d:DEV,t:Date.now()});
+function sendW(obj){const key=JSON.stringify(obj);if(key===sentV)return;sentV=key;
+  const body=JSON.stringify(Object.assign({v:1,d:DEV,t:Date.now()},obj));
   try{if(navigator.sendBeacon&&navigator.sendBeacon('https://ntfy.sh/'+TOPIC+'-w',body))return}catch(e){}
   fetch('https://ntfy.sh/'+TOPIC+'-w',{method:'POST',body,keepalive:true}).catch(()=>{})}
-document.addEventListener('DOMContentLoaded',()=>{});
+/* الفكرة الحرّة */
+const freeObj=()=>{const w=$('ta').value.trim();return w?{w}:null};
+$('ta').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=freeObj();o&&sendW(o)},1800)});
+$('r-b').onclick=()=>{const o=freeObj();if(!o){$('ta').focus();return}clearTimeout(deb);sendW(o);$('ta').value='';$('ta').blur();wrote=true;view('dn')};
+/* الرجل يلي بيعرف: إسم + خوف */
+const askObj=()=>{const n=$('kn').value.trim(),w=$('kw').value.trim();return (n&&w)?{k:'ask',n,w}:null};
+['kn','kw'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=askObj();o&&sendW(o)},1800)}));
+$('k-b').onclick=()=>{const o=askObj();if(!o){($('kn').value.trim()?$('kw'):$('kn')).focus();return}clearTimeout(deb);sendW(o);$('kn').value='';$('kw').value='';document.activeElement&&document.activeElement.blur();asked=true;view('dn')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;const o=$('ask').classList.contains('on')?askObj():freeObj();o&&sendW(o)});
 
-function view(v){$('wr').style.display=v==='wr'?'flex':'none';$('dn').style.display=v==='dn'?'flex':'none';$('wait').style.display=v==='wait'?'flex':'none';$('ana').style.display=v==='ana'?'flex':'none';$('rev').style.display=v==='rev'?'flex':'none'}
-function handle(m,instant){if(!m||!m.t||m.t<=lastT)return;lastT=m.t;clearTimeout(timer);
-  if(m.mode==='write'){if(m.lang&&TX[m.lang])setLang(m.lang);if(SCREEN){view('wait');return}if(!wrote){view('wr')}else view('dn');return}
-  if(m.clear||!m.items||!m.items.length){view('wait');return}
+/* الكتابة التلقائية */
+function autoWrite(word){const hw=$('hw');hw.classList.remove('go2');hw.textContent=word;hw.style.setProperty('--dur',Math.min(4.5,1.2+word.length*.18)+'s');view('aw');void hw.offsetWidth;hw.classList.add('go2')}
+
+function handle(m){if(!m||!m.t||m.t<=lastT)return;lastT=m.t;clearTimeout(timer);
   if(m.lang&&TX[m.lang])setLang(m.lang);
+  if(m.mode==='write'){if(SCREEN){view('wait');return}view(wrote?'dn':'wr');return}
+  if(m.mode==='ask'){if(SCREEN){view('wait');return}view(asked?'dn':'ask');return}
+  if(m.aw){autoWrite(String(m.aw));return}
+  if(m.clear||!m.items||!m.items.length){wrote=false;asked=false;view('wait');return}
   const T=TX[lang],many=m.items.length>1;
   $('rev').innerHTML='<div class="lbl">'+(many?T.many:T.one)+'</div>'+m.items.map((it,i)=>'<div class="item" style="animation-delay:'+(i*.5)+'s">'+(many?'<span class="n">'+(i+1)+'</span>':'')+esc(it)+'</div>'+((m.tips&&m.tips[i])?'<div class="tip">'+T.tip+esc(m.tips[i])+'</div>':'')).join('');
-  if(instant){view('rev');return}
   view('ana');$('bar').style.transition='none';$('bar').style.width='0';void $('bar').offsetWidth;$('bar').style.transition='width 2.6s linear';$('bar').style.width='100%';
   timer=setTimeout(()=>{view('rev');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},2800)}
-$('ta').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>sendW($('ta').value),1800)});
-$('r-b').onclick=()=>{const v=$('ta').value;if(!v.trim()){$('ta').focus();return}clearTimeout(deb);sendW(v);$('ta').value='';$('ta').blur();wrote=true;view('dn')};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sendW($('ta').value)});
 function parse(line){try{const e=JSON.parse(line);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
-/* أول ما تنفتح: جيب آخر رسالة من آخر 15 دقيقة */
-fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=15m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m)last=m});if(last)handle(last,false)}).catch(()=>{}).finally(listen);
-function listen(){try{const es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse');es.onmessage=ev=>{const m=parse(ev.data);if(m)handle(m,false)}}catch(e){}}
+/* أول ما تنفتح: آخر رسالة من آخر 15 دقيقة، وبعدين بث مباشر */
+fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=15m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m)last=m});if(last&&!last.aw)handle(last)}).catch(()=>{}).finally(listen);
+function listen(){try{const es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse');es.onmessage=ev=>{const m=parse(ev.data);if(m)handle(m)}}catch(e){}}
 </script></body></html>
