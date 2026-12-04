@@ -48,23 +48,28 @@ footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;fo
 const TOPIC='mdalal-9978aa4af5b589f9';
 const lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
 document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-const T={ar:{t:'توقّع مختوم',st:'انختم: ',p:'لا تفتحو قبل ما يطلب المدرب.',go:'افتح الظرف 🔓',early:'بعد بكّير… استنى المدرب يطلب.',body:'المتطوع رح يفكّر بـ:',sig:'عفيف المدلل',loc:'ar-LB-u-nu-latn'},
-en:{t:'Sealed prediction',st:'Sealed: ',p:'Do not open until the trainer asks.',go:'Open the envelope 🔓',early:'Too early… wait for the trainer.',body:'The volunteer will think of:',sig:'Afif Al Moudallal',loc:'en-GB'}}[lang];
+const T={ar:{t:'توقّع مختوم',rt2:'تقرير حادث مختوم',st:'انختم: ',p:'لا تفتحو قبل ما يطلب المدرب.',go:'افتح الظرف 🔓',early:'بعد بكّير… استنى المدرب يطلب.',body:'المتطوع رح يفكّر بـ:',rt:'تقرير حادث',rn:'الشخص:',rp:'المكان:',rtm:'الساعة:',sig:'عفيف المدلل',loc:'ar-LB-u-nu-latn'},
+en:{t:'Sealed prediction',rt2:'Sealed incident report',st:'Sealed: ',p:'Do not open until the trainer asks.',go:'Open the envelope 🔓',early:'Too early… wait for the trainer.',body:'The volunteer will think of:',rt:'Incident report',rn:'Person:',rp:'Place:',rtm:'Time:',sig:'Afif Al Moudallal',loc:'en-GB'}}[lang];
 const $=id=>document.getElementById(id);
-const q=new URLSearchParams(location.search);let ts=parseInt(q.get('s')||'',36);if(!ts||isNaN(ts))ts=Date.now()-3*3600e3;
+function fmtT(hm){const m=/^(\d{1,2}):(\d{2})/.exec(hm||'');if(!m)return hm||'';let h=+m[1];const pm=h>=12;h=h%12||12;return h+':'+m[2]+' '+(lang==='ar'?(pm?'م':'ص'):(pm?'pm':'am'))}
+const q=new URLSearchParams(location.search);const RMODE=q.get('r')==='1';let ts=parseInt(q.get('s')||'',36);if(!ts||isNaN(ts))ts=Date.now()-3*3600e3;
 const d=new Date(ts);
-$('t').textContent=T.t;$('p').textContent=T.p;$('go').textContent=T.go;
+$('t').textContent=RMODE?T.rt2:T.t;$('p').textContent=T.p;$('go').textContent=T.go;
 $('st').textContent=T.st+d.toLocaleDateString(T.loc,{weekday:'long',day:'numeric',month:'long'})+' · '+d.toLocaleTimeString(T.loc,{hour:'numeric',minute:'2-digit',hour12:true});
 $('sig').textContent='— '+T.sig;
-let word=null;
+let word=null;const rep={t:0};
 function parse(line){try{const e=JSON.parse(line);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
-function take(m){if(m&&m.w&&!m.k&&m.t>ts&&(!word||m.t>word.t))word=m}
+function take(m){if(!m||!m.w||m.t<=ts)return;if(!m.k){if(!word||m.t>word.t)word=m}else if(m.k==='rep'&&['n','p','tm'].includes(m.f)&&(!rep[m.f+'t']||m.t>rep[m.f+'t'])){rep[m.f]=m.w;rep[m.f+'t']=m.t;rep.t=Math.max(rep.t,m.t)}}
 function poll(cb){fetch('https://ntfy.sh/'+TOPIC+'-w/json?poll=1&since=12h').then(r=>r.text()).then(t=>{t.split('\n').forEach(l=>take(parse(l)));cb&&cb()}).catch(()=>cb&&cb())}
 poll();
 try{const es=new EventSource('https://ntfy.sh/'+TOPIC+'-w/sse');es.onmessage=ev=>take(parse(ev.data))}catch(e){}
 $('go').onclick=()=>{$('go').disabled=true;poll(()=>{$('go').disabled=false;
-  if(!word){$('msg').textContent=T.early;const e=$('env');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return}
+  const useRep=rep.t&&(RMODE||!word||rep.t>word.t);
+  if(!word&&!useRep){$('msg').textContent=T.early;const e=$('env');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return}
   $('msg').textContent='';$('go').style.display='none';$('p').style.display='none';$('env').classList.add('open');
-  const hw=$('hw');hw.textContent=T.body;const b=document.createElement('b');b.textContent=word.w;hw.appendChild(b);
+  const hw=$('hw');hw.textContent='';
+  if(useRep){const h=document.createElement('div');h.textContent=T.rt;h.style.cssText='font-size:30px;text-decoration:underline;margin-bottom:6px';hw.appendChild(h);
+    [[T.rn,rep.n],[T.rp,rep.p],[T.rtm,fmtT(rep.tm)]].forEach(([k,v])=>{const d=document.createElement('div');d.textContent=k+' ';const b=document.createElement('b');b.style.cssText='display:inline;font-size:34px';b.textContent=v||'—';d.appendChild(b);hw.appendChild(d)})}
+  else{hw.textContent=T.body;const b=document.createElement('b');b.textContent=word.w;hw.appendChild(b)}
   setTimeout(()=>{$('env').style.display='none';$('paper').style.display='block';try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}},1100)})};
 </script></body></html>
