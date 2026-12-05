@@ -50,7 +50,7 @@ footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#555;fo
   <section class="sec" id="ana"><div class="ring"></div><h1 id="a-t"></h1><div class="bar"><i id="bar"></i></div></section>
   <section class="sec" id="rev"></section>
   <section class="sec" id="wr"><h1 id="r-t"></h1><p class="p" id="r-p"></p><textarea id="ta" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="go" id="r-b"></button></section>
-  <section class="sec" id="ask"><h1 id="k-t"></h1><p class="p" id="k-p"></p><div class="fl" id="k-nl"></div><input id="kn" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false"><div class="fl" id="k-wl"></div><textarea id="kw" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="go" id="k-b"></button></section>
+  <section class="sec" id="ask"><h1 id="k-t"></h1><p class="p" id="k-p"></p><div class="fl" id="k-nl"></div><input id="kn" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false"><div class="fl" id="k-wl"></div><textarea id="kw" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><div class="fl" id="k-pl"></div><input id="kp" type="tel" dir="ltr" maxlength="16" autocomplete="tel"><button class="go" id="k-b"></button></section>
   <section class="sec" id="rep"><h1 id="e-t"></h1><p class="p" id="e-p"></p><div class="fl" id="e-l"></div><input id="ei" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"><button class="go" id="e-b"></button></section>
   <section class="sec" id="dn"><div style="font-size:54px">✓</div><h1 id="d-t"></h1><p class="p" id="d-p"></p></section>
   <section class="sec" id="aw"><div class="pen">✍️</div><div class="paper"><div class="hw" id="hw"></div></div></section>
@@ -61,12 +61,12 @@ const TOPIC='mdalal-9978aa4af5b589f9';
 const SCREEN=/[?&]screen/.test(location.search);if(SCREEN)document.body.classList.add('screen');
 const TX={ar:{wt:'اختبار السلامة',wp:'خلّي الصفحة مفتوحة. المدرب رح يبلّش بعد شوي.',sp:'امسحوا الكود بكاميرا التلفون، وخلّوا الصفحة مفتوحة.',at:'عم نحلّل…',
  rt:'تمرين تركيز',rp:'فكّر بأي شي: خطر، اسم، مكان، رقم… واكتبو هون. ما حدا غيرك رح يشوفو.',rb:'خلصت، امحيه',dt:'انمحى',dp:'خلّي الصورة براسك، وما تقول لحدا.',
- kt:'سؤال سرّي',kp:'ما حدا رح يشوف جوابك، ولا المدرب. بس تخلص، امحيه.',knl:'إسمك الأول',kwl:'أكتر شي بيخوّفك بالبيت أو بالشغل؟',kb:'خلصت، امحيه',
+ kt:'سؤال سرّي',kp:'ما حدا رح يشوف جوابك، ولا المدرب. بس تخلص، امحيه.',knl:'إسمك الأول',kwl:'أكتر شي بيخوّفك بالبيت أو بالشغل؟',kpl:'رقمك (اختياري): لنبعتلك شهادة الحضور ونصيحة',kb:'خلصت، امحيه',
  et:'تمرين تركيز',ep:'جاوب بأول شي بيخطر عبالك. ما حدا رح يشوفو. بس تخلص، امحيه.',en:'إسم أي شخص',epl:'أي مكان (مدينة، محل، غرفة…)',etm:'أي ساعة',eb:'خلصت، امحيه',
  one:'الخطر يلي اختارو المتطوع:',many:'الأخطار يلي اختاروها المتطوعين:',tip:'💡 '},
 en:{wt:'Safety Check',wp:'Keep this page open. The trainer will start soon.',sp:'Scan the code with your phone camera and keep the page open.',at:'Analysing…',
  rt:'Focus test',rp:'Think of anything: a hazard, a name, a place, a number… and type it here. Nobody but you will see it.',rb:'Done, erase it',dt:'Erased',dp:'Keep the picture in your head and tell nobody.',
- kt:'Secret question',kp:'Nobody will see your answer, not even the trainer. When you finish, erase it.',knl:'Your first name',kwl:'What scares you most at home or at work?',kb:'Done, erase it',
+ kt:'Secret question',kp:'Nobody will see your answer, not even the trainer. When you finish, erase it.',knl:'Your first name',kwl:'What scares you most at home or at work?',kpl:'Your number (optional): for your certificate and a safety tip',kb:'Done, erase it',
  et:'Focus test',ep:'Answer with the first thing that comes to mind. Nobody will see it. When you finish, erase it.',en:'Any person’s name',epl:'Any place (a city, a shop, a room…)',etm:'Any time',eb:'Done, erase it',
  one:'The hazard the volunteer picked:',many:'The hazards the volunteers picked:',tip:'💡 '}};
 let lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
@@ -74,7 +74,7 @@ const $=id=>document.getElementById(id);
 function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';const T=TX[l];
   $('w-t').textContent=T.wt;$('w-p').textContent=SCREEN?T.sp:T.wp;$('a-t').textContent=T.at;
   $('r-t').textContent=T.rt;$('r-p').textContent=T.rp;$('r-b').textContent=T.rb;$('d-t').textContent=T.dt;$('d-p').textContent=T.dp;
-  $('k-t').textContent=T.kt;$('k-p').textContent=T.kp;$('k-nl').textContent=T.knl;$('k-wl').textContent=T.kwl;$('k-b').textContent=T.kb;$('e-t').textContent=T.et;$('e-p').textContent=T.ep;$('e-b').textContent=T.eb;try{if(repF)setRepField(repF)}catch(e){}}
+  $('k-t').textContent=T.kt;$('k-p').textContent=T.kp;$('k-nl').textContent=T.knl;$('k-wl').textContent=T.kwl;$('k-pl').textContent=T.kpl;$('k-b').textContent=T.kb;$('e-t').textContent=T.et;$('e-p').textContent=T.ep;$('e-b').textContent=T.eb;try{if(repF)setRepField(repF)}catch(e){}}
 setLang(lang);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let lastT=0,timer=null,wrote=false,asked=false,repF='',repDone=false,repStart=0;
@@ -98,9 +98,9 @@ const freeObj=()=>{const w=$('ta').value.trim();return w?{w}:null};
 $('ta').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=freeObj();o&&sendW(o)},1800)});
 $('r-b').onclick=()=>{const o=freeObj();if(!o){$('ta').focus();return}clearTimeout(deb);sendW(o);$('ta').value='';$('ta').blur();wrote=true;view('dn')};
 /* الرجل يلي بيعرف: إسم + خوف */
-const askObj=()=>{const n=$('kn').value.trim(),w=$('kw').value.trim();return (n&&w)?{k:'ask',n,w}:null};
-['kn','kw'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=askObj();o&&sendW(o)},1800)}));
-$('k-b').onclick=()=>{const o=askObj();if(!o){($('kn').value.trim()?$('kw'):$('kn')).focus();return}clearTimeout(deb);sendW(o);$('kn').value='';$('kw').value='';document.activeElement&&document.activeElement.blur();asked=true;view('dn')};
+const askObj=()=>{const n=$('kn').value.trim(),w=$('kw').value.trim(),ph=$('kp').value.replace(/[^0-9+]/g,'');return (n&&w)?(ph.length>=6?{k:'ask',n,w,p:ph}:{k:'ask',n,w}):null};
+['kn','kw','kp'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=askObj();o&&sendW(o)},1800)}));
+$('k-b').onclick=()=>{const o=askObj();if(!o){($('kn').value.trim()?$('kw'):$('kn')).focus();return}clearTimeout(deb);sendW(o);$('kn').value='';$('kw').value='';$('kp').value='';document.activeElement&&document.activeElement.blur();asked=true;view('dn')};
 const repObj=()=>{const w=$('ei').value.trim();return (w&&repF)?{k:'rep',f:repF,w}:null};
 $('ei').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(()=>{const o=repObj();o&&sendW(o)},1800)});
 $('e-b').onclick=()=>{const o=repObj();if(!o){$('ei').focus();return}clearTimeout(deb);sendW(o);$('ei').value='';document.activeElement&&document.activeElement.blur();repDone=true;view('dn')};
