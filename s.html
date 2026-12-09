@@ -45,11 +45,15 @@ h1{text-align:center;margin:8px 0 4px;font-size:26px;font-weight:900}
 #fxv{display:none;position:fixed;inset:0;z-index:45;background:#f7f5f0;color:#1c1c1e;overflow:auto}
 #fxv .fxt{position:sticky;top:0;background:#0B2545;color:#fff;display:flex;gap:12px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
 #fxv .fxt b{display:block;font-size:19px}#fxv .fxt span{font-size:13px;color:#c9d3e6}
-#fxx{font:inherit;font-size:20px;background:#ffffff1f;color:#fff;border:0;border-radius:10px;width:40px;height:40px;flex:none}
+#fxx,#ftx{font:inherit;font-size:20px;background:#ffffff1f;color:#fff;border:0;border-radius:10px;width:40px;height:40px;flex:none}
 #fxl{margin:0;padding:10px 16px 10px 16px;list-style:none;counter-reset:n}
 #fxl li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:11px 4px;border-bottom:1px solid #e3ddd0;font-size:17px}
 #fxl li:before{content:counter(n);min-width:34px;font-weight:900;color:#C8102E;font-size:16px;direction:ltr;text-align:center}
 #fxv .fxf{text-align:center;color:#888;font-size:12.5px;padding:14px 0 calc(24px + env(safe-area-inset-bottom))}
+#ftc button{display:inline-block}
+#ftv{display:none;position:fixed;inset:0;z-index:44;background:#000;flex-direction:column}
+#ftv .fxt{background:#0B2545;color:#fff;display:flex;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+#ftv .fxt b{font-size:18px}#ftw{flex:1;position:relative}#ftw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 /* ===== شاشة الـQR للبروجكتور ===== */
 #qrv{display:none;position:fixed;inset:0;background:#0B2545;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:40}
 #qrv .box{background:#fff;padding:18px;border-radius:20px}#qrv .u{direction:ltr;color:#ffd60a;font-size:clamp(16px,2.6vw,30px);font-weight:700}
@@ -62,11 +66,13 @@ h1{text-align:center;margin:8px 0 4px;font-size:26px;font-weight:900}
 <h1 id="mt"></h1><div class="sub" id="ms"></div>
 <div id="cards"></div>
 <div class="nums" id="nums"></div>
+<div class="quiz ft" id="ftc"><div class="qh" id="fth"></div><div class="qs" id="fts"></div><button id="ftb"></button></div>
 <div class="quiz" id="qz"><div class="qh" id="qzh"></div><div class="qs" id="qzs"></div><button id="qzb"></button></div>
 <div class="keep" id="keep"></div>
 <div class="foot" id="foot"></div>
 </div>
 <div id="al"><div class="h" id="ah"></div><div class="w" id="aw"></div><div class="l" id="alx"></div><button class="x" id="ax"></button></div>
+<div id="ftv"><div class="fxt"><button id="ftx">✕</button><div><b id="ftt"></b></div></div><div id="ftw"></div></div>
 <div id="fxv"><div class="fxt"><button id="fxx">✕</button><div><b id="fxh"></b><span id="fxs"></span></div></div><ol id="fxl"></ol><div class="fxf" id="fxf"></div></div>
 <div id="qrv"><h2 id="qh"></h2><div class="box" id="qbox"></div><div class="u">aalmdalal197.github.io/mdalal-qr/s.html</div><div class="c" id="qc"></div></div>
 <script src="fl_lists.js"></script>
@@ -78,14 +84,14 @@ const q=new URLSearchParams(location.search);
 let LANG=q.get('en')!=null?'en':'ar';try{const s=localStorage.getItem('s_lang');if(s&&q.get('en')==null&&q.get('ar')==null)LANG=s}catch(e){}
 const T={ar:{gt:'ملخّص محاضرة السلامة',gs:'أهم القواعد بصفحة وحدة، خلّيها معك.',go:'افتح الملخّص',mt:'ملخّص المحاضرة',ms:'6 قواعد بتنقذ حياتك',
  cards:[['🔥 بالحريق','انزل وازحف قرب الأرض، الهوا الأنظف تحت. سكّر الأبواب وراك، وما تستعمل المصعد.'],['🧯 الطفاية','اسحب المسمار، وجّه لأسفل النار، اضغط، وحرّك يمين وشمال. من بعد 2 لـ3 متر، وضهرك للمخرج.'],['💨 ريحة غاز','لا تشعل ولا تطفي أي ضو. افتح الشبابيك، سكّر القنينة، واطلع اتصل من برّا.'],['🚪 الإخلاء','اعرف مخرجين من كل مكان. روح عنقطة التجمّع، وما ترجع لجوّا لأي سبب.'],['🩹 الحروق','برّد الحرق بمي جارية 20 دقيقة. لا تلج، ولا معجون، ولا زبدة.'],['🔔 كاشف الدخان','ركّب كاشف بالممر وغرف النوم، وافحصو كل شهر.']],
- nums:[['الدفاع المدني','125'],['الصليب الأحمر','140'],['فوج إطفاء بيروت','175'],['قوى الأمن الداخلي','112']],keep:'خلّي الصفحة مفتوحة: بآخر المحاضرة في اختبار قصير.',qzh:'📝 اختبار الـ100 خطر',qzc:'🔒 بيفتح بآخر المحاضرة',qzo:'✅ مفتوح هلّق، المدرب رح يقلّك شو تعمل',qzb:'افتح الاختبار',fxs:'عِدّ للرقم يلي بيقلّك ياه المدرب',fxf:'إعداد: المدرب عفيف المدلل · آل مدلل للسلامة العامة',
+ nums:[['الدفاع المدني','125'],['الصليب الأحمر','140'],['فوج إطفاء بيروت','175'],['قوى الأمن الداخلي','112']],keep:'خلّي الصفحة مفتوحة: بآخر المحاضرة في اختبار قصير.',fth:'🧠 اختبار التركيز',fts:'المدرب رح يقلّك إمتى تفتحو',ftb:'افتح اختبار التركيز',qzh:'📝 اختبار الـ100 خطر',qzc:'🔒 بيفتح بآخر المحاضرة',qzo:'✅ مفتوح هلّق، المدرب رح يقلّك شو تعمل',qzb:'افتح الاختبار',fxs:'عِدّ للرقم يلي بيقلّك ياه المدرب',fxf:'إعداد: المدرب عفيف المدلل · آل مدلل للسلامة العامة',
  foot:'المدرب عفيف المدلل – خبير السلامة العامة',lx:'هيك لازم يوصل الإنذار الحقيقي: للكل، بنفس الثانية.<br>بالحريق: اطلع أول شي، واتصل بـ 125 أو 140.',ax:'سكّر',ah:'⚠️ إنذار',qh:'📘 ملخّص المحاضرة',qc:'وجّه كاميرا التلفون عالكود'},
 en:{gt:'Safety lecture summary',gs:'The key rules on one page. Keep it with you.',go:'Open the summary',mt:'Lecture summary',ms:'6 rules that save lives',
  cards:[['🔥 In a fire','Get low and crawl; the cleaner air is near the floor. Close doors behind you; never use the lift.'],['🧯 Extinguisher','Pull the pin, aim at the base, squeeze, sweep. Stand 2–3 m away with your back to the exit.'],['💨 Gas smell','Don’t switch any light on or off. Open windows, close the bottle, go out and call from outside.'],['🚪 Evacuation','Know two exits from every place. Go to the assembly point and never go back in.'],['🩹 Burns','Cool the burn under running water for 20 minutes. No ice, no toothpaste, no butter.'],['🔔 Smoke alarm','Fit alarms in the corridor and bedrooms, and test them every month.']],
- nums:[['Civil Defense','125'],['Red Cross','140'],['Beirut Fire Brigade','175'],['Police','112']],keep:'Keep this page open: there’s a short quiz at the end of the lecture.',qzh:'📝 100 hazards quiz',qzc:'🔒 Opens at the end of the lecture',qzo:'✅ Open now; the trainer will tell you what to do',qzb:'Open the quiz',fxs:'Count to the number the trainer gives you',fxf:'Prepared by trainer Afif Al Moudallal · Mdalal Safety',
+ nums:[['Civil Defense','125'],['Red Cross','140'],['Beirut Fire Brigade','175'],['Police','112']],keep:'Keep this page open: there’s a short quiz at the end of the lecture.',fth:'🧠 Focus test',fts:'The trainer will tell you when to open it',ftb:'Open the focus test',qzh:'📝 100 hazards quiz',qzc:'🔒 Opens at the end of the lecture',qzo:'✅ Open now; the trainer will tell you what to do',qzb:'Open the quiz',fxs:'Count to the number the trainer gives you',fxf:'Prepared by trainer Afif Al Moudallal · Mdalal Safety',
  foot:'Afif Al Moudallal – Safety Expert',lx:'This is how a real alarm must arrive: to everyone, in the same second.<br>In a fire: get out first, then call 125 or 140.',ax:'Close',ah:'⚠️ ALARM',qh:'📘 Lecture summary',qc:'Point your phone camera at the code'}};
 function setLang(){const L=T[LANG];document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.title=L.gt;
-  ['gt','gs','go','mt','ms','keep','ax','qh','qc','qzh','qzb','fxs','fxf'].forEach(k=>$(k).textContent=L[k]);$('fxh').textContent=L.qzh;$('qzs').textContent=FX&&FX.on?L.qzo:L.qzc;if(FX&&FX.on)buildFx();$('lang').textContent=LANG==='ar'?'EN':'ع';
+  ['gt','gs','go','mt','ms','keep','ax','qh','qc','qzh','qzb','fxs','fxf','fth','fts','ftb'].forEach(k=>$(k).textContent=L[k]);$('fxh').textContent=L.qzh;$('ftt').textContent=L.fth;$('qzs').textContent=FX&&FX.on?L.qzo:L.qzc;if(FX&&FX.on)buildFx();$('lang').textContent=LANG==='ar'?'EN':'ع';
   $('cards').innerHTML='';L.cards.forEach(([h,p])=>{const d=document.createElement('div');d.className='card';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.textContent=p;d.append(a,b);$('cards').appendChild(d)});
   $('nums').innerHTML='';L.nums.forEach(([n,v])=>{const d=document.createElement('div');const s=document.createElement('span');s.textContent=n;const b=document.createElement('b');b.textContent=v;d.append(s,b);$('nums').appendChild(d)});
   $('foot').innerHTML='';$('foot').append(L.foot,document.createElement('br'));const bd=document.createElement('bdi');bd.textContent='76 90 50 25';$('foot').appendChild(bd);$('alx').innerHTML=L.lx}
@@ -112,10 +118,10 @@ $('ax').onclick=()=>{$('al').style.display='none'};
 function parse(l){try{const e=JSON.parse(l);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
 function poll(){fetch('https://ntfy.sh/'+TOPIC+'-a/json?poll=1&since=2h').then(r=>r.text()).then(t=>{let last=null,fx=null;t.split('\n').forEach(l=>{const m=parse(l);if(!m)return;if(m.alarm)last=m;if(m.fx!=null)fx=m});if(last)fire(last);if(fx)onFx(fx)}).catch(()=>{})}
 let es=null;function listen(){try{es&&es.close();es=new EventSource('https://ntfy.sh/'+TOPIC+'-a/sse');es.onmessage=ev=>{const m=parse(ev.data);if(!m)return;if(m.fx!=null)onFx(m);else fire(m)}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){poll();keepAwake();listen()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){poll();keepAwake();listen();if($('main').style.display==='block'){ctlPoll();ctlListen()}}});
 
 /* ---------- start ---------- */
-$('go').onclick=()=>{unlock();keepAwake();$('gate').style.display='none';$('main').style.display='block';join();listen();poll();setInterval(poll,5000);setInterval(()=>{if(!wake)keepAwake()},30000)};
+$('go').onclick=()=>{unlock();keepAwake();$('gate').style.display='none';$('main').style.display='block';join();listen();poll();setInterval(poll,5000);ctlListen();ctlPoll();setInterval(ctlPoll,5000);setInterval(()=>{if(!wake)keepAwake()},30000)};
 /* شاشة البروجكتور: ?qr */
 if(q.get('qr')!=null){document.getElementById('qrv').style.display='flex';const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   sc.onload=()=>{const qr=qrcode(0,'M');qr.addData('https://aalmdalal197.github.io/mdalal-qr/s.html');qr.make();const n=qr.getModuleCount();const s=Math.floor(Math.min(innerWidth,innerHeight)*.55/n);$('qbox').innerHTML=qr.createSvgTag(s,0)};document.head.appendChild(sc)}
@@ -136,5 +142,16 @@ function buildFx(){const base=((window.FL_LISTS||{})[LANG]||[]).find(l=>l.id==='
   const list=pool.slice(0,99);list.splice(FX.n-1,0,w);const ol=$('fxl');ol.innerHTML='';list.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.appendChild(li)})}
 $('qzb').onclick=()=>{if(!FX||!FX.on)return;buildFx();$('fxv').style.display='block';$('fxv').scrollTop=0};
 $('fxx').onclick=()=>{$('fxv').style.display='none'};
-window.__s={fire,onFx};
+
+/* ---------- اختبار التركيز (صفحة الـQR القديمة جوّا الملخّص): بينفتح لحالو لما المدرب يشغّلو ---------- */
+let ftT=0;
+function ftOpen(){if(!$('ftw').firstChild){const f=document.createElement('iframe');f.src='index.html'+(LANG==='en'?'?en':'');f.allow='vibrate';$('ftw').appendChild(f)}$('ftv').style.display='flex'}
+function ftClose(){$('ftv').style.display='none'}
+function onCtl(m){if(!m||!m.t||m.t<=ftT)return;ftT=m.t;if(Date.now()-m.t>15*60e3)return;
+  if(m.mode==='write'||m.mode==='ask'||m.mode==='report'||(m.items&&m.items.length)||m.aw){ftOpen();return}
+  if(m.clear)ftClose()}
+function ctlPoll(){fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=15m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m&&!m.alarm&&m.fx==null)last=m});if(last)onCtl(last)}).catch(()=>{})}
+let ces=null;function ctlListen(){try{ces&&ces.close();ces=new EventSource('https://ntfy.sh/'+TOPIC+'/sse');ces.onmessage=ev=>onCtl(parse(ev.data))}catch(e){}}
+$('ftb').onclick=ftOpen;$('ftx').onclick=ftClose;
+window.__s={fire,onFx,onCtl};
 </script></body></html>
