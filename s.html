@@ -36,6 +36,20 @@ h1{text-align:center;margin:8px 0 4px;font-size:26px;font-weight:900}
 #al .x{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font:inherit;font-size:15px;background:#ffffff22;color:#fff;border:0;border-radius:12px;padding:10px 20px;opacity:0;transition:opacity 1s}
 #al.calm .x{opacity:1}
 @media (prefers-reduced-motion:reduce){#al.flash{animation:none;background:#b00000}}
+/* ===== اختبار الـ100 خطر ===== */
+.quiz{background:#071a33;border:1.5px dashed #2d4a75;border-radius:16px;padding:14px 16px;margin-top:14px;text-align:center}
+.quiz .qh{font-size:18px;font-weight:900}.quiz .qs{color:#9fb0cc;font-size:14px;margin-top:4px}
+.quiz button{display:none;font:inherit;font-size:17px;font-weight:900;background:#C9A227;color:#0B2545;border:0;border-radius:14px;padding:12px 26px;margin-top:10px}
+.quiz.open{border:1.5px solid #C9A227;animation:pu 1.6s ease-in-out 3}.quiz.open button{display:inline-block}.quiz.open .qs{color:#ffd60a}
+@keyframes pu{50%{box-shadow:0 0 0 8px #c9a22733}}
+#fxv{display:none;position:fixed;inset:0;z-index:45;background:#f7f5f0;color:#1c1c1e;overflow:auto}
+#fxv .fxt{position:sticky;top:0;background:#0B2545;color:#fff;display:flex;gap:12px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+#fxv .fxt b{display:block;font-size:19px}#fxv .fxt span{font-size:13px;color:#c9d3e6}
+#fxx{font:inherit;font-size:20px;background:#ffffff1f;color:#fff;border:0;border-radius:10px;width:40px;height:40px;flex:none}
+#fxl{margin:0;padding:10px 16px 10px 16px;list-style:none;counter-reset:n}
+#fxl li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:11px 4px;border-bottom:1px solid #e3ddd0;font-size:17px}
+#fxl li:before{content:counter(n);min-width:34px;font-weight:900;color:#C8102E;font-size:16px;direction:ltr;text-align:center}
+#fxv .fxf{text-align:center;color:#888;font-size:12.5px;padding:14px 0 calc(24px + env(safe-area-inset-bottom))}
 /* ===== شاشة الـQR للبروجكتور ===== */
 #qrv{display:none;position:fixed;inset:0;background:#0B2545;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:40}
 #qrv .box{background:#fff;padding:18px;border-radius:20px}#qrv .u{direction:ltr;color:#ffd60a;font-size:clamp(16px,2.6vw,30px);font-weight:700}
@@ -48,11 +62,14 @@ h1{text-align:center;margin:8px 0 4px;font-size:26px;font-weight:900}
 <h1 id="mt"></h1><div class="sub" id="ms"></div>
 <div id="cards"></div>
 <div class="nums" id="nums"></div>
+<div class="quiz" id="qz"><div class="qh" id="qzh"></div><div class="qs" id="qzs"></div><button id="qzb"></button></div>
 <div class="keep" id="keep"></div>
 <div class="foot" id="foot"></div>
 </div>
 <div id="al"><div class="h" id="ah"></div><div class="w" id="aw"></div><div class="l" id="alx"></div><button class="x" id="ax"></button></div>
+<div id="fxv"><div class="fxt"><button id="fxx">✕</button><div><b id="fxh"></b><span id="fxs"></span></div></div><ol id="fxl"></ol><div class="fxf" id="fxf"></div></div>
 <div id="qrv"><h2 id="qh"></h2><div class="box" id="qbox"></div><div class="u">aalmdalal197.github.io/mdalal-qr/s.html</div><div class="c" id="qc"></div></div>
+<script src="fl_lists.js"></script>
 <script>
 'use strict';
 const TOPIC='mdalal-9978aa4af5b589f9';
@@ -61,14 +78,14 @@ const q=new URLSearchParams(location.search);
 let LANG=q.get('en')!=null?'en':'ar';try{const s=localStorage.getItem('s_lang');if(s&&q.get('en')==null&&q.get('ar')==null)LANG=s}catch(e){}
 const T={ar:{gt:'ملخّص محاضرة السلامة',gs:'أهم القواعد بصفحة وحدة، خلّيها معك.',go:'افتح الملخّص',mt:'ملخّص المحاضرة',ms:'6 قواعد بتنقذ حياتك',
  cards:[['🔥 بالحريق','انزل وازحف قرب الأرض، الهوا الأنظف تحت. سكّر الأبواب وراك، وما تستعمل المصعد.'],['🧯 الطفاية','اسحب المسمار، وجّه لأسفل النار، اضغط، وحرّك يمين وشمال. من بعد 2 لـ3 متر، وضهرك للمخرج.'],['💨 ريحة غاز','لا تشعل ولا تطفي أي ضو. افتح الشبابيك، سكّر القنينة، واطلع اتصل من برّا.'],['🚪 الإخلاء','اعرف مخرجين من كل مكان. روح عنقطة التجمّع، وما ترجع لجوّا لأي سبب.'],['🩹 الحروق','برّد الحرق بمي جارية 20 دقيقة. لا تلج، ولا معجون، ولا زبدة.'],['🔔 كاشف الدخان','ركّب كاشف بالممر وغرف النوم، وافحصو كل شهر.']],
- nums:[['الدفاع المدني','125'],['الصليب الأحمر','140'],['فوج إطفاء بيروت','175'],['قوى الأمن الداخلي','112']],keep:'خلّي الصفحة مفتوحة: بآخر المحاضرة في اختبار قصير.',
+ nums:[['الدفاع المدني','125'],['الصليب الأحمر','140'],['فوج إطفاء بيروت','175'],['قوى الأمن الداخلي','112']],keep:'خلّي الصفحة مفتوحة: بآخر المحاضرة في اختبار قصير.',qzh:'📝 اختبار الـ100 خطر',qzc:'🔒 بيفتح بآخر المحاضرة',qzo:'✅ مفتوح هلّق، المدرب رح يقلّك شو تعمل',qzb:'افتح الاختبار',fxs:'عِدّ للرقم يلي بيقلّك ياه المدرب',fxf:'إعداد: المدرب عفيف المدلل · آل مدلل للسلامة العامة',
  foot:'المدرب عفيف المدلل – خبير السلامة العامة',lx:'هيك لازم يوصل الإنذار الحقيقي: للكل، بنفس الثانية.<br>بالحريق: اطلع أول شي، واتصل بـ 125 أو 140.',ax:'سكّر',ah:'⚠️ إنذار',qh:'📘 ملخّص المحاضرة',qc:'وجّه كاميرا التلفون عالكود'},
 en:{gt:'Safety lecture summary',gs:'The key rules on one page. Keep it with you.',go:'Open the summary',mt:'Lecture summary',ms:'6 rules that save lives',
  cards:[['🔥 In a fire','Get low and crawl; the cleaner air is near the floor. Close doors behind you; never use the lift.'],['🧯 Extinguisher','Pull the pin, aim at the base, squeeze, sweep. Stand 2–3 m away with your back to the exit.'],['💨 Gas smell','Don’t switch any light on or off. Open windows, close the bottle, go out and call from outside.'],['🚪 Evacuation','Know two exits from every place. Go to the assembly point and never go back in.'],['🩹 Burns','Cool the burn under running water for 20 minutes. No ice, no toothpaste, no butter.'],['🔔 Smoke alarm','Fit alarms in the corridor and bedrooms, and test them every month.']],
- nums:[['Civil Defense','125'],['Red Cross','140'],['Beirut Fire Brigade','175'],['Police','112']],keep:'Keep this page open: there’s a short quiz at the end of the lecture.',
+ nums:[['Civil Defense','125'],['Red Cross','140'],['Beirut Fire Brigade','175'],['Police','112']],keep:'Keep this page open: there’s a short quiz at the end of the lecture.',qzh:'📝 100 hazards quiz',qzc:'🔒 Opens at the end of the lecture',qzo:'✅ Open now; the trainer will tell you what to do',qzb:'Open the quiz',fxs:'Count to the number the trainer gives you',fxf:'Prepared by trainer Afif Al Moudallal · Mdalal Safety',
  foot:'Afif Al Moudallal – Safety Expert',lx:'This is how a real alarm must arrive: to everyone, in the same second.<br>In a fire: get out first, then call 125 or 140.',ax:'Close',ah:'⚠️ ALARM',qh:'📘 Lecture summary',qc:'Point your phone camera at the code'}};
 function setLang(){const L=T[LANG];document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.title=L.gt;
-  ['gt','gs','go','mt','ms','keep','ax','qh','qc'].forEach(k=>$(k).textContent=L[k]);$('lang').textContent=LANG==='ar'?'EN':'ع';
+  ['gt','gs','go','mt','ms','keep','ax','qh','qc','qzh','qzb','fxs','fxf'].forEach(k=>$(k).textContent=L[k]);$('fxh').textContent=L.qzh;$('qzs').textContent=FX&&FX.on?L.qzo:L.qzc;if(FX&&FX.on)buildFx();$('lang').textContent=LANG==='ar'?'EN':'ع';
   $('cards').innerHTML='';L.cards.forEach(([h,p])=>{const d=document.createElement('div');d.className='card';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.textContent=p;d.append(a,b);$('cards').appendChild(d)});
   $('nums').innerHTML='';L.nums.forEach(([n,v])=>{const d=document.createElement('div');const s=document.createElement('span');s.textContent=n;const b=document.createElement('b');b.textContent=v;d.append(s,b);$('nums').appendChild(d)});
   $('foot').innerHTML='';$('foot').append(L.foot,document.createElement('br'));const bd=document.createElement('bdi');bd.textContent='76 90 50 25';$('foot').appendChild(bd);$('alx').innerHTML=L.lx}
@@ -93,8 +110,8 @@ function fire(m){if(!m||!m.alarm||!m.id||FIRED.has(m.id))return;if(m.t&&Date.now
   setTimeout(()=>{al.className='calm'},3600)}
 $('ax').onclick=()=>{$('al').style.display='none'};
 function parse(l){try{const e=JSON.parse(l);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
-function poll(){fetch('https://ntfy.sh/'+TOPIC+'-a/json?poll=1&since=3m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m&&m.alarm)last=m});if(last)fire(last)}).catch(()=>{})}
-let es=null;function listen(){try{es&&es.close();es=new EventSource('https://ntfy.sh/'+TOPIC+'-a/sse');es.onmessage=ev=>fire(parse(ev.data))}catch(e){}}
+function poll(){fetch('https://ntfy.sh/'+TOPIC+'-a/json?poll=1&since=2h').then(r=>r.text()).then(t=>{let last=null,fx=null;t.split('\n').forEach(l=>{const m=parse(l);if(!m)return;if(m.alarm)last=m;if(m.fx!=null)fx=m});if(last)fire(last);if(fx)onFx(fx)}).catch(()=>{})}
+let es=null;function listen(){try{es&&es.close();es=new EventSource('https://ntfy.sh/'+TOPIC+'-a/sse');es.onmessage=ev=>{const m=parse(ev.data);if(!m)return;if(m.fx!=null)onFx(m);else fire(m)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){poll();keepAwake();listen()}});
 
 /* ---------- start ---------- */
@@ -102,5 +119,22 @@ $('go').onclick=()=>{unlock();keepAwake();$('gate').style.display='none';$('main
 /* شاشة البروجكتور: ?qr */
 if(q.get('qr')!=null){document.getElementById('qrv').style.display='flex';const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   sc.onload=()=>{const qr=qrcode(0,'M');qr.addData('https://aalmdalal197.github.io/mdalal-qr/s.html');qr.make();const n=qr.getModuleCount();const s=Math.floor(Math.min(innerWidth,innerHeight)*.55/n);$('qbox').innerHTML=qr.createSvgTag(s,0)};document.head.appendChild(sc)}
-window.__s={fire};
+
+/* ---------- اختبار الـ100 خطر ---------- */
+var FX=null;
+function rnd(seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))|0;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function onFx(m){if(!m||!m.t||Date.now()-m.t>2*3600e3)return;if(FX&&m.t<FX.t)return;
+  if(!m.fx){FX={on:false,t:m.t};$('qz').classList.remove('open');$('qzs').textContent=T[LANG].qzc;$('fxv').style.display='none';return}
+  const n=Math.min(100,Math.max(1,parseInt(m.n,10)||1));const ch=!FX||!FX.on||FX.w!==m.w||FX.n!==n;FX={on:true,t:m.t,w:String(m.w||'').slice(0,60),n,seed:'mdl'};
+  $('qz').classList.add('open');$('qzs').textContent=T[LANG].qzo;if(ch)buildFx()}
+function buildFx(){const base=((window.FL_LISTS||{})[LANG]||[]).find(l=>l.id==='haz');if(!base||!FX)return;const w=FX.w.trim();
+  const norm=x=>x.replace(/[\sً-ْـ]/g,'').toLowerCase();const r=rnd(FX.seed+LANG);
+  const ws=t=>t.split(/\s+/).map(norm).filter(x=>x.length>=3);const W2=ws(w);const near=x=>{if(norm(x)===norm(w)||norm(x).includes(norm(w))||norm(w).includes(norm(x)))return true;const X=ws(x);const c=X.filter(a=>W2.includes(a)).length;return c>0&&c>=Math.min(X.length,W2.length)/2};
+  const pool=base.items.filter(x=>!near(x));for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const SP=LANG==='ar'?['عتمة بالدرج','مفتاح الباب الخارجي ضايع','شنط بالممر','سجادة مطويّة عالدرج','باب طوارئ بيعلق','حنفية مي سخنة مفتوحة','مروحة عم تسخن','مسكة طنجرة لبرّا','كاسة قزاز عالأرض','كرسي مكسور','دواليب سيارة مهترئة','زيت محروق بالكاراج','رف تقيل فوق التخت','مسمار طالع من الحيط','سطل مي حدّ ولد','حرارة عالية بالمطبخ','ريحة رطوبة وعفن','دخان سجاير بغرفة مسكّرة','مكيّف مش منضّف','ستارة حدّ اللمبة']:['Dark staircase','Lost front-door key','Bags in the corridor','Folded rug on the stairs','Sticky emergency door','Hot tap left running','Overheating fan','Pan handle sticking out','Glass on the floor','Broken chair','Worn car tyres','Used oil in the garage','Heavy shelf over the bed','Nail sticking out of the wall','Water bucket near a child','High heat in the kitchen','Damp and mould smell','Smoke in a closed room','Uncleaned air conditioner','Curtain near a lamp'];
+  for(const x of SP){if(pool.length>=99)break;if(!near(x)&&!pool.includes(x))pool.push(x)}
+  const list=pool.slice(0,99);list.splice(FX.n-1,0,w);const ol=$('fxl');ol.innerHTML='';list.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.appendChild(li)})}
+$('qzb').onclick=()=>{if(!FX||!FX.on)return;buildFx();$('fxv').style.display='block';$('fxv').scrollTop=0};
+$('fxx').onclick=()=>{$('fxv').style.display='none'};
+window.__s={fire,onFx};
 </script></body></html>
