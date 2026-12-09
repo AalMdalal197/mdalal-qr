@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2545">
+<title>ملخّص محاضرة السلامة</title>
+<style>
+@font-face{font-family:Taj;src:url(fonts/Tajawal-Regular.ttf);font-weight:400}
+@font-face{font-family:Taj;src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+@font-face{font-family:Taj;src:url(fonts/Tajawal-Black.ttf);font-weight:900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0B2545;color:#fff;font-family:Taj,system-ui,'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.brand{text-align:center;color:#C9A227;font-weight:700;font-size:14px;letter-spacing:.5px}
+h1{text-align:center;margin:8px 0 4px;font-size:26px;font-weight:900}
+.sub{text-align:center;color:#c9d3e6;font-size:15px;margin-bottom:16px}
+#gate{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:12vh;text-align:center}
+#gate .ic{font-size:70px}
+#go{font:inherit;font-size:20px;font-weight:900;background:#C8102E;color:#fff;border:0;border-radius:16px;padding:16px 34px;box-shadow:0 8px 24px #0008}
+#main{display:none}
+.card{background:#fff;color:#1C1C1E;border-radius:16px;padding:14px 16px;margin:10px 0;border-inline-start:6px solid #C8102E}
+.card h3{margin:0 0 6px;font-size:18px;color:#0B2545}.card p{margin:0;font-size:15.5px;line-height:1.7}
+.nums{background:#071a33;border-radius:16px;padding:12px 16px;margin-top:14px}
+.nums div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff18;font-size:16px}
+.nums b{color:#ffd60a;font-size:20px;direction:ltr}
+.keep{text-align:center;color:#9fb0cc;font-size:13.5px;margin-top:14px;line-height:1.7}
+.foot{text-align:center;color:#c9d3e6;font-size:13px;margin-top:16px;line-height:1.8}.foot bdi{direction:ltr}
+#lang{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;font:inherit;font-size:13px;background:#ffffff18;color:#fff;border:0;border-radius:10px;padding:6px 10px}
+/* ===== الإنذار ===== */
+#al{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000}
+#al.flash{animation:fl .5s steps(1) infinite}
+@keyframes fl{0%{background:#d00000}50%{background:#000}}
+#al .h{font-size:clamp(34px,11vw,90px);font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 0 30px #ff2a2a}
+#al .w{font-size:clamp(30px,10vw,84px);font-weight:900;color:#ffd60a;line-height:1.25;margin-top:16px;max-width:96vw;word-wrap:break-word}
+#al .l{font-size:clamp(15px,4.2vw,22px);color:#f3d6d6;margin-top:22px;line-height:1.7;opacity:0;transition:opacity 1s;max-width:640px}
+#al.calm{background:radial-gradient(#5c0000,#120000)}#al.calm .l{opacity:1}
+#al .x{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font:inherit;font-size:15px;background:#ffffff22;color:#fff;border:0;border-radius:12px;padding:10px 20px;opacity:0;transition:opacity 1s}
+#al.calm .x{opacity:1}
+@media (prefers-reduced-motion:reduce){#al.flash{animation:none;background:#b00000}}
+/* ===== شاشة الـQR للبروجكتور ===== */
+#qrv{display:none;position:fixed;inset:0;background:#0B2545;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:40}
+#qrv .box{background:#fff;padding:18px;border-radius:20px}#qrv .u{direction:ltr;color:#ffd60a;font-size:clamp(16px,2.6vw,30px);font-weight:700}
+#qrv h2{margin:0;font-size:clamp(24px,4vw,52px);font-weight:900}#qrv .c{color:#c9d3e6;font-size:clamp(14px,2vw,24px)}
+</style></head><body>
+<button id="lang">EN</button>
+<div class="brand">آل مدلل للسلامة العامة · STAY SAFE</div>
+<div id="gate"><div class="ic">📘</div><h1 id="gt"></h1><div class="sub" id="gs"></div><button id="go"></button></div>
+<div id="main">
+<h1 id="mt"></h1><div class="sub" id="ms"></div>
+<div id="cards"></div>
+<div class="nums" id="nums"></div>
+<div class="keep" id="keep"></div>
+<div class="foot" id="foot"></div>
+</div>
+<div id="al"><div class="h" id="ah"></div><div class="w" id="aw"></div><div class="l" id="alx"></div><button class="x" id="ax"></button></div>
+<div id="qrv"><h2 id="qh"></h2><div class="box" id="qbox"></div><div class="u">aalmdalal197.github.io/mdalal-qr/s.html</div><div class="c" id="qc"></div></div>
+<script>
+'use strict';
+const TOPIC='mdalal-9978aa4af5b589f9';
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+let LANG=q.get('en')!=null?'en':'ar';try{const s=localStorage.getItem('s_lang');if(s&&q.get('en')==null&&q.get('ar')==null)LANG=s}catch(e){}
+const T={ar:{gt:'ملخّص محاضرة السلامة',gs:'أهم القواعد بصفحة وحدة، خلّيها معك.',go:'افتح الملخّص',mt:'ملخّص المحاضرة',ms:'6 قواعد بتنقذ حياتك',
+ cards:[['🔥 بالحريق','انزل وازحف قرب الأرض، الهوا الأنظف تحت. سكّر الأبواب وراك، وما تستعمل المصعد.'],['🧯 الطفاية','اسحب المسمار، وجّه لأسفل النار، اضغط، وحرّك يمين وشمال. من بعد 2 لـ3 متر، وضهرك للمخرج.'],['💨 ريحة غاز','لا تشعل ولا تطفي أي ضو. افتح الشبابيك، سكّر القنينة، واطلع اتصل من برّا.'],['🚪 الإخلاء','اعرف مخرجين من كل مكان. روح عنقطة التجمّع، وما ترجع لجوّا لأي سبب.'],['🩹 الحروق','برّد الحرق بمي جارية 20 دقيقة. لا تلج، ولا معجون، ولا زبدة.'],['🔔 كاشف الدخان','ركّب كاشف بالممر وغرف النوم، وافحصو كل شهر.']],
+ nums:[['الدفاع المدني','125'],['الصليب الأحمر','140'],['فوج إطفاء بيروت','175'],['قوى الأمن الداخلي','112']],keep:'خلّي الصفحة مفتوحة: بآخر المحاضرة في اختبار قصير.',
+ foot:'المدرب عفيف المدلل – خبير السلامة العامة',lx:'هيك لازم يوصل الإنذار الحقيقي: للكل، بنفس الثانية.<br>بالحريق: اطلع أول شي، واتصل بـ 125 أو 140.',ax:'سكّر',ah:'⚠️ إنذار',qh:'📘 ملخّص المحاضرة',qc:'وجّه كاميرا التلفون عالكود'},
+en:{gt:'Safety lecture summary',gs:'The key rules on one page. Keep it with you.',go:'Open the summary',mt:'Lecture summary',ms:'6 rules that save lives',
+ cards:[['🔥 In a fire','Get low and crawl; the cleaner air is near the floor. Close doors behind you; never use the lift.'],['🧯 Extinguisher','Pull the pin, aim at the base, squeeze, sweep. Stand 2–3 m away with your back to the exit.'],['💨 Gas smell','Don’t switch any light on or off. Open windows, close the bottle, go out and call from outside.'],['🚪 Evacuation','Know two exits from every place. Go to the assembly point and never go back in.'],['🩹 Burns','Cool the burn under running water for 20 minutes. No ice, no toothpaste, no butter.'],['🔔 Smoke alarm','Fit alarms in the corridor and bedrooms, and test them every month.']],
+ nums:[['Civil Defense','125'],['Red Cross','140'],['Beirut Fire Brigade','175'],['Police','112']],keep:'Keep this page open: there’s a short quiz at the end of the lecture.',
+ foot:'Afif Al Moudallal – Safety Expert',lx:'This is how a real alarm must arrive: to everyone, in the same second.<br>In a fire: get out first, then call 125 or 140.',ax:'Close',ah:'⚠️ ALARM',qh:'📘 Lecture summary',qc:'Point your phone camera at the code'}};
+function setLang(){const L=T[LANG];document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.title=L.gt;
+  ['gt','gs','go','mt','ms','keep','ax','qh','qc'].forEach(k=>$(k).textContent=L[k]);$('lang').textContent=LANG==='ar'?'EN':'ع';
+  $('cards').innerHTML='';L.cards.forEach(([h,p])=>{const d=document.createElement('div');d.className='card';const a=document.createElement('h3');a.textContent=h;const b=document.createElement('p');b.textContent=p;d.append(a,b);$('cards').appendChild(d)});
+  $('nums').innerHTML='';L.nums.forEach(([n,v])=>{const d=document.createElement('div');const s=document.createElement('span');s.textContent=n;const b=document.createElement('b');b.textContent=v;d.append(s,b);$('nums').appendChild(d)});
+  $('foot').innerHTML='';$('foot').append(L.foot,document.createElement('br'));const bd=document.createElement('bdi');bd.textContent='76 90 50 25';$('foot').appendChild(bd);$('alx').innerHTML=L.lx}
+setLang();$('lang').onclick=()=>{LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('s_lang',LANG)}catch(e){}setLang()};
+
+/* ---------- id + join ---------- */
+let ID='';try{ID=localStorage.getItem('s_id')||'';if(!ID){ID=Math.random().toString(36).slice(2,10);localStorage.setItem('s_id',ID)}}catch(e){ID=Math.random().toString(36).slice(2,10)}
+function join(){fetch('https://ntfy.sh/'+TOPIC+'-j',{method:'POST',body:JSON.stringify({k:'join',id:ID,t:Date.now()})}).catch(()=>{})}
+
+/* ---------- sound + wake ---------- */
+let AC=null,wake=null;
+function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();g.gain.value=0.0001;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
+async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen')}}catch(e){}}
+function siren(sec){if(!AC)return;try{if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type='square';g.gain.value=.18;o.connect(g).connect(AC.destination);
+  const t0=AC.currentTime;for(let i=0;i<sec*2;i++){o.frequency.setValueAtTime(i%2?770:960,t0+i*.5)}g.gain.setValueAtTime(.18,t0+sec-.2);g.gain.linearRampToValueAtTime(0,t0+sec);o.start(t0);o.stop(t0+sec)}catch(e){}}
+
+/* ---------- alarm ---------- */
+const FIRED=new Set();try{(JSON.parse(sessionStorage.getItem('s_fired')||'[]')).forEach(x=>FIRED.add(x))}catch(e){}
+function fire(m){if(!m||!m.alarm||!m.id||FIRED.has(m.id))return;if(m.t&&Date.now()-m.t>4*60e3)return;FIRED.add(m.id);try{sessionStorage.setItem('s_fired',JSON.stringify([...FIRED]))}catch(e){}
+  const L=T[LANG];$('ah').textContent=m.h||L.ah;$('aw').textContent=m.w||'';const al=$('al');al.className='flash';al.style.display='flex';
+  siren(4);try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500,200,800])}catch(e){}
+  setTimeout(()=>{al.className='calm'},3600)}
+$('ax').onclick=()=>{$('al').style.display='none'};
+function parse(l){try{const e=JSON.parse(l);if(e.event!=='message')return null;return JSON.parse(e.message)}catch(_){return null}}
+function poll(){fetch('https://ntfy.sh/'+TOPIC+'-a/json?poll=1&since=3m').then(r=>r.text()).then(t=>{let last=null;t.split('\n').forEach(l=>{const m=parse(l);if(m&&m.alarm)last=m});if(last)fire(last)}).catch(()=>{})}
+let es=null;function listen(){try{es&&es.close();es=new EventSource('https://ntfy.sh/'+TOPIC+'-a/sse');es.onmessage=ev=>fire(parse(ev.data))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){poll();keepAwake();listen()}});
+
+/* ---------- start ---------- */
+$('go').onclick=()=>{unlock();keepAwake();$('gate').style.display='none';$('main').style.display='block';join();listen();poll();setInterval(poll,5000);setInterval(()=>{if(!wake)keepAwake()},30000)};
+/* شاشة البروجكتور: ?qr */
+if(q.get('qr')!=null){document.getElementById('qrv').style.display='flex';const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  sc.onload=()=>{const qr=qrcode(0,'M');qr.addData('https://aalmdalal197.github.io/mdalal-qr/s.html');qr.make();const n=qr.getModuleCount();const s=Math.floor(Math.min(innerWidth,innerHeight)*.55/n);$('qbox').innerHTML=qr.createSvgTag(s,0)};document.head.appendChild(sc)}
+window.__s={fire};
+</script></body></html>
