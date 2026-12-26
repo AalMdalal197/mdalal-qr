@@ -16,9 +16,13 @@
     9: [[0, 0], [1, 0], [0, 1 / 3], [1, 1 / 3], [.5, .5], [0, 2 / 3], [1, 2 / 3], [0, 1], [1, 1]],
     10: [[0, 0], [1, 0], [.5, 1 / 6], [0, 1 / 3], [1, 1 / 3], [0, 2 / 3], [1, 2 / 3], [.5, 5 / 6], [0, 1], [1, 1]]
   };
-  function parse(code) { code = String(code || '2S').toUpperCase().trim(); const s = code.slice(-1), v = code.slice(0, -1); return SUIT[s] && VAL[v] ? { v, s } : { v: '2', s: 'S' } }
-  function name(code, lang) { const c = parse(code), su = SUIT[c.s], va = VAL[c.v]; return lang === 'en' ? va[1] + ' of ' + su.en : va[0] + ' ' + su.ar }
+  function parse(code) { code = String(code || '2S').toUpperCase().trim(); if (code === 'JK') return { v: 'JK', s: 'JK' }; const s = code.slice(-1), v = code.slice(0, -1); return SUIT[s] && VAL[v] ? { v, s } : { v: '2', s: 'S' } }
+  function name(code, lang) { if (parse(code).v === 'JK') return lang === 'en' ? 'Joker' : 'الجوكر'; const c = parse(code), su = SUIT[c.s], va = VAL[c.v]; return lang === 'en' ? va[1] + ' of ' + su.en : va[0] + ' ' + su.ar }
   function svg(code) {
+    if (parse(code).v === 'JK') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350"><rect x="2" y="2" width="246" height="346" rx="18" fill="#fff" stroke="#ccc" stroke-width="2"/>
+<text x="20" y="44" font-size="26" font-weight="900" fill="#d0102a" font-family="Georgia,serif">J</text><text x="230" y="326" font-size="26" font-weight="900" fill="#d0102a" font-family="Georgia,serif" text-anchor="end">J</text>
+<text x="125" y="165" font-size="120" text-anchor="middle" dominant-baseline="central">🃏</text>
+<text x="125" y="270" font-size="34" font-weight="900" text-anchor="middle" fill="#d0102a" font-family="Georgia,serif">JOKER</text></svg>`;
     const c = parse(code), su = SUIT[c.s], col = su.red ? '#d0102a' : '#111';
     const corner = c.v;
     let body = '';

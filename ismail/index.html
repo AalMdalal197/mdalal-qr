@@ -54,7 +54,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Taj,system-ui,sans-
 <div id="reveal"><div id="cardbox"><div class="c" id="card"></div></div><div id="cname"></div><div id="cen"></div><div id="sig">🎩 Ismail Ftouni · Magician</div></div></section>
 
 <audio id="au" playsinline preload="auto"></audio>
-<script src="card.js"></script>
+<script src="card.js?v=3"></script>
 <script>
 const TOPIC='ftouni-magic-7c3e9a51b2';
 const $=id=>document.getElementById(id);
@@ -94,7 +94,7 @@ function fire(code){
   try{au.currentTime=0;au.play()}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([600,200,600,200,600,200,600])}catch(e){}
   clearTimeout(vt);vt=setTimeout(()=>{$('alarm').classList.remove('flash');$('siren').style.display='none';
-    $('card').innerHTML=Card.svg(code);$('cname').textContent=Card.name(code,'ar')+' '+Card.SUIT[Card.parse(code).s].s;$('cen').textContent=Card.name(code,'en');
+    $('card').innerHTML=Card.svg(code);{const su=Card.SUIT[Card.parse(code).s];$('cname').textContent=Card.name(code,'ar')+(su?' '+su.s:' 🃏')}$('cen').textContent=Card.name(code,'en');
     $('reveal').classList.remove('on');void $('reveal').offsetWidth;$('reveal').classList.add('on');
     setTimeout(()=>{try{au.pause()}catch(e){}},1500)},3000)}
 function stopAlarm(){clearTimeout(vt);$('alarm').classList.remove('flash');try{au.pause()}catch(e){}}
