@@ -30,6 +30,12 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-ap
 .k.z{grid-column:2}
 #bot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;justify-content:space-between;padding:0 46px;font-size:17px}
 #bot span{padding:8px}
+#home{position:fixed;inset:0;z-index:5;display:none;background:#111 url(wall.jpg) center/cover;padding:calc(env(safe-area-inset-top) + 40px) 26px 0}
+#home.on{display:block}#home.img{background-size:cover;background-position:center top}#home.img>*{display:none!important}
+#home .clk{text-align:center;font-size:15px;opacity:.0;height:10px}
+#home .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;margin-top:20px}
+#home i{display:block;aspect-ratio:1;border-radius:22%;font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#home .dock{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:14px;border-radius:30px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 /* الإعدادات السرية */
 #set{position:fixed;inset:0;background:#000;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);font-family:Taj,system-ui,sans-serif;direction:rtl}
 #set.on{display:block}
@@ -52,6 +58,11 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 <div id="bot"><span id="emg">Emergency</span><span id="cxl">Cancel</span></div>
 </section>
 
+<section id="home"><div class="clk" id="hclk"></div><div class="grid">
+<i style="background:#34c759">📞</i><i style="background:#0a84ff">💬</i><i style="background:#ff9f0a">📷</i><i style="background:#fff">🖼️</i>
+<i style="background:#1c1c1e">⏰</i><i style="background:#25d366">🟢</i><i style="background:#ff2d55">🎵</i><i style="background:#5e5ce6">⚙️</i>
+<i style="background:#ff453a">▶️</i><i style="background:#30d158">🗺️</i><i style="background:#bf5af2">📸</i><i style="background:#64d2ff">☁️</i></div>
+<div class="dock"><i style="background:#34c759">📞</i><i style="background:#0a84ff">🧭</i><i style="background:#0a84ff">💬</i><i style="background:#ff9f0a">🎵</i></div></section>
 <section id="set">
 <h1>🎩 التحكّم السرّي</h1><div class="cr">Ismail Ftouni · Magician — للساحر بس</div>
 <div class="card"><h3>🂡 الورقة</h3>
@@ -66,7 +77,10 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 <div class="card"><h3>⚙️ الإعدادات</h3>
  <div class="row"><span class="small">بعد قدّيش بترنّ:</span><select id="delay"></select></div>
  <div class="row" style="margin-top:8px"><span class="small">بعد الرمز:</span><select id="after">
- <option value="wa">يفتح واتساب (كأنو التلفون انفتح)</option><option value="ig">يفتح انستغرام</option><option value="ph">يفتح الصور (آيفون)</option><option value="yt">يفتح يوتيوب</option><option value="shake">بيهزّ متل رمز غلط</option></select></div>
+ <option value="home">بتطلع الشاشة الرئيسية (كأنو انفتح)</option><option value="shake">بيهزّ متل رمز غلط</option></select></div>
+ <div class="row" style="margin-top:8px"><button class="btn g" id="hpick">📷 حطّ صورة شاشتك الرئيسية</button><button class="btn g" id="hdel" style="flex:none">🗑️</button></div>
+ <div class="small">صوّر شاشتك الرئيسية الحقيقية (Screenshot) واختارها هون. للرجوع لشاشة القفل: ضغطة مطوّلة على الصورة.</div>
+ <input type="file" id="hfile" accept="image/*" style="display:none">
  <div class="row" style="margin-top:8px"><span class="small">عدد أرقام القفل:</span><select id="dig"><option value="4">4</option><option value="6">6</option></select>
  <span class="small">لغة القفل:</span><select id="lng"><option value="en">English</option><option value="ar">عربي</option></select></div>
 </div>
@@ -106,7 +120,12 @@ function shake(){const el=$('dots');el.classList.remove('shake');void el.offsetW
 const SU=['S','H','D','C'],VV=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>=1&&v<=13&&s>=1&&s<=4)return VV[v-1]+SU[s-1];return null}
 function chosen(){return get('ft_card','2S')}
-const APPS={wa:'whatsapp://',ig:'instagram://',ph:'photos-redirect://',yt:'youtube://',shake:''};
+/* «الشاشة الرئيسية» الوهمية: صورة الشاشة الرئيسية الحقيقية (بتنحط بالإعدادات) أو شاشة جاهزة */
+function openHome(){const img=get('ft_home','');const h=$('home');
+  if(img){h.style.backgroundImage='url('+img+')';h.classList.add('img')}else{h.style.backgroundImage='';h.classList.remove('img')}
+  h.classList.add('on')}
+{let t=0;const h=$('home');const on=()=>{t=setTimeout(()=>h.classList.remove('on'),1000)},off=()=>clearTimeout(t);
+ h.addEventListener('pointerdown',on);h.addEventListener('pointerup',off);h.addEventListener('pointercancel',off)}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 /* إرسال بطريقة GET (بعض الشبكات/المتصفحات بتمنع POST) */
 async function send(body){try{return await Relay.send('fire',body,7000)}catch(e){return false}}
@@ -118,9 +137,7 @@ async function done(){
   if(mode==='last')card=cardFromLast(code);
   const ok=await send({fire:1,card,delay:+get('ft_delay','10')});
   set('ft_last',JSON.stringify({card,t:Date.now(),ok}));
-  if(ok){vib([60,80,60]);const go=APPS[get('ft_after','wa')];
-    if(go){code='';drawDots();setTimeout(()=>{location.href=go},250)}   /* كأنو التلفون انفتح: بيفتح التطبيق */
-    else shake()}   /* هزّة = متل رمز غلط */
+  if(ok){vib([60,80,60]);if(get('ft_after2','home')==='home'){code='';drawDots();texts();openHome()}else shake()}
   else{vib(500);setTimeout(()=>{code='';drawDots();texts()},1500)}   /* رجّة طويلة = ما انبعت */   /* ما في هزّة = ما انبعت، عيد */
 }
 /* ضغطة مطوّلة على «Emergency» = الإعدادات */
@@ -135,12 +152,15 @@ function paintSet(){const c=Card.parse(chosen());$('val').value=c.v;$('suit').va
   $('cn').innerHTML='<b>'+Card.name(chosen(),'ar')+' '+Card.SUIT[c.s].s+'</b> · '+Card.name(chosen(),'en');
   document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===get('ft_mode3','force'));$('lsuit').value=get('ft_suit','S');
   $('codehelp').innerHTML=get('ft_mode3','force')==='last'?'مثلاً <b>1342</b> ← آخر رقم 2 ← <b>2 '+Card.SUIT[get('ft_suit','S')].ar+'</b>. و<b>7390</b> ← <b>الجوكر</b>.':'أي أرقام بتكتبها ← بترنّ الورقة يلي فوق.';
-  $('delay').value=get('ft_delay','10');$('after').value=get('ft_after','wa');$('dig').value=get('ft_dig2','4');$('lng').value=get('ft_lng','en');
+  $('delay').value=get('ft_delay','10');$('after').value=get('ft_after2','home');$('hpick').textContent=get('ft_home','')?'📷 غيّر صورة الشاشة الرئيسية ✓':'📷 حطّ صورة شاشتك الرئيسية';$('dig').value=get('ft_dig2','4');$('lng').value=get('ft_lng','en');
   const l=JSON.parse(get('ft_last','null')||'null');$('st').textContent=l?('آخر إرسال: '+Card.name(l.card,'ar')+' · '+new Date(l.t).toLocaleTimeString()+(l.ok?' ✓':' ✗ ما انبعت')):''}
 $('val').onchange=$('suit').onchange=()=>{set('ft_card',$('val').value+$('suit').value);paintSet()};
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{set('ft_mode3',r.value);paintSet()});
 $('lsuit').innerHTML=SU.map(s=>`<option value="${s}">${Card.SUIT[s].s} ${Card.SUIT[s].arP}</option>`).join('');$('lsuit').onchange=()=>{set('ft_suit',$('lsuit').value);paintSet()};
-$('delay').onchange=()=>set('ft_delay',$('delay').value);$('after').onchange=()=>set('ft_after',$('after').value);
+$('delay').onchange=()=>set('ft_delay',$('delay').value);$('after').onchange=()=>set('ft_after2',$('after').value);
+$('hpick').onclick=()=>$('hfile').click();$('hdel').onclick=()=>{try{localStorage.removeItem('ft_home')}catch(e){}paintSet()};
+$('hfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const W=Math.min(900,im.width),H=Math.round(im.height*W/im.width);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+  let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1.6e6&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}set('ft_home',d);paintSet();$('hfile').value=''};im.src=URL.createObjectURL(f)};
 $('dig').onchange=()=>{set('ft_dig2',$('dig').value);code='';drawDots()};
 $('lng').onchange=()=>{set('ft_lng',$('lng').value);texts()};
 $('test').onclick=async()=>{$('st').textContent='…';const ok=await send({fire:1,card:chosen(),delay:0});$('st').textContent=ok?'✓ انبعت — شوف التلفونات':'✗ ما في إنترنت'};
