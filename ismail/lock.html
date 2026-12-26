@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lock">
+<meta name="theme-color" content="#000">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Lock</title>
+<style>
+@font-face{font-family:Taj;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#lock{position:fixed;inset:0;background:#111 url(wall.jpg) center/cover;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 9vh)}
+#lock::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+#lock>*{position:relative}
+#title{font-size:20px;font-weight:400;letter-spacing:.2px}
+#dots{display:flex;gap:22px;margin:22px 0 7vh;height:14px}
+#dots i{width:13px;height:13px;border-radius:50%;border:1.3px solid #fff}
+#dots i.f{background:#fff}
+#dots.shake{animation:sh .45s}
+@keyframes sh{0%,100%{transform:translateX(0)}15%{transform:translateX(-22px)}35%{transform:translateX(18px)}55%{transform:translateX(-12px)}75%{transform:translateX(7px)}}
+#pad{display:grid;grid-template-columns:repeat(3,78px);gap:16px 26px}
+.k{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;color:#fff;font-family:inherit;transition:background .12s}
+.k:active,.k.dn{background:rgba(255,255,255,.55)}
+.k b{font-size:36px;font-weight:300;line-height:1}
+.k s{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:2px;margin-top:1px;height:12px}
+.k.z{grid-column:2}
+#bot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;justify-content:space-between;padding:0 46px;font-size:17px}
+#bot span{padding:8px}
+/* الإعدادات السرية */
+#set{position:fixed;inset:0;background:#000;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);font-family:Taj,system-ui,sans-serif;direction:rtl}
+#set.on{display:block}
+#set h1{font-size:21px;color:#f3d27a}#set .cr{font-size:12px;color:#777;margin-bottom:8px}
+.card{background:#111;border:1px solid #2a2a2a;border-radius:14px;padding:12px;margin-top:10px}
+.card h3{font-size:15px;color:#f3d27a;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input{font:inherit;font-size:16px;background:#1c1c1e;color:#fff;border:1px solid #333;border-radius:10px;padding:9px}
+.btn{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:12px;padding:12px 14px;background:#f3d27a;color:#000;flex:1}
+.btn.g{background:#2a2a2a;color:#fff}.btn.r{background:#c0392b;color:#fff}
+#prev{width:90px;flex:none}#prev svg{width:100%;display:block}
+.small{font-size:13px;color:#aaa;line-height:1.8}.small b{color:#fff}
+.big{font-size:30px;font-weight:700;color:#4cd964}
+label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
+</style></head><body>
+<section id="lock">
+<div id="title">Enter Passcode</div>
+<div id="dots"></div>
+<div id="pad"></div>
+<div id="bot"><span id="emg">Emergency</span><span id="cxl">Cancel</span></div>
+</section>
+
+<section id="set">
+<h1>🎩 التحكّم السرّي</h1><div class="cr">Ismail Ftouni · Magician — للساحر بس</div>
+<div class="card"><h3>🂡 الورقة</h3>
+ <div class="row"><div id="prev"></div><div style="flex:1">
+  <div class="row"><select id="val"></select><select id="suit"></select></div>
+  <div class="small" id="cn" style="margin-top:6px"></div></div></div>
+ <label class="op"><input type="radio" name="mode" value="force"> أي رمز = هالورقة (الورقة مفروضة)</label>
+ <label class="op"><input type="radio" name="mode" value="code"> الرمز = الورقة (المتطوع بيختار بحرية)</label>
+ <div class="small" id="codehelp"></div>
+</div>
+<div class="card"><h3>⚙️ الإعدادات</h3>
+ <div class="row"><span class="small">بعد قدّيش بترنّ:</span><select id="delay"></select></div>
+ <div class="row" style="margin-top:8px"><span class="small">عدد أرقام القفل:</span><select id="dig"><option value="6">6</option><option value="4">4</option></select>
+ <span class="small">لغة القفل:</span><select id="lng"><option value="en">English</option><option value="ar">عربي</option></select></div>
+</div>
+<div class="card"><h3>📱 التلفونات الجاهزة</h3>
+ <div class="row"><div class="big" id="cnt">0</div><div class="small">فاتحين الصفحة وكبسوا «ادخل» (من أول جلسة جديدة)</div></div>
+ <div class="row" style="margin-top:8px"><button class="btn g" id="sess">↺ جلسة جديدة</button></div>
+</div>
+<div class="card"><h3>🧪 تجربة</h3>
+ <div class="row"><button class="btn" id="test">🚨 جرّب الإنذار هلّق</button><button class="btn g" id="rst">↩︎ رجّع الكل للانتظار</button></div>
+ <div class="small" id="st" style="margin-top:6px"></div>
+</div>
+<div class="card small">رابط الجمهور (هوّي يلي بالكود):<br><b style="direction:ltr;display:inline-block">aalmdalal197.github.io/mdalal-qr/ismail/</b></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="close">✓ رجوع لشاشة القفل</button></div>
+</section>
+
+<script src="card.js"></script>
+<script>
+const TOPIC='ftouni-magic-7c3e9a51b2';
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* ===== شاشة القفل ===== */
+const LET=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'];
+let code='';
+function digits(){return +get('ft_dig','6')}
+function drawDots(){const n=digits();$('dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<code.length?'f':''}"></i>`).join('')}
+function texts(){const ar=get('ft_lng','en')==='ar';document.documentElement.lang=ar?'ar':'en';
+  $('title').textContent=ar?'أدخل رمز الدخول':'Enter Passcode';$('emg').textContent=ar?'طوارئ':'Emergency';$('cxl').textContent=code.length?(ar?'حذف':'Delete'):(ar?'إلغاء':'Cancel')}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button class="k" data-d="${d}"><b>${d}</b><s>${LET[d-1]||''}</s></button>`).join('')+`<button class="k z" data-d="0"><b>0</b><s></s></button>`;
+$('pad').addEventListener('touchstart',e=>{const k=e.target.closest('.k');if(k){k.classList.add('dn');press(k.dataset.d);e.preventDefault()}},{passive:false});
+$('pad').addEventListener('touchend',e=>{document.querySelectorAll('.k.dn').forEach(k=>setTimeout(()=>k.classList.remove('dn'),90))});
+$('pad').addEventListener('mousedown',e=>{const k=e.target.closest('.k');if(k&&!('ontouchstart' in window))press(k.dataset.d)});
+$('cxl').onclick=()=>{code=code.slice(0,-1);drawDots();texts()};
+function press(d){if(code.length>=digits())return;code+=d;drawDots();texts();if(code.length===digits())setTimeout(done,120)}
+function shake(){const el=$('dots');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>{code='';drawDots();texts()},450)}
+/* الرمز ← الورقة */
+const SU=['S','H','D','C'],VV=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>=1&&v<=13&&s>=1&&s<=4)return VV[v-1]+SU[s-1];return null}
+function chosen(){return get('ft_card','2S')}
+async function send(body){for(let i=0;i<3;i++){try{const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify(body)});if(r.ok)return true}catch(e){}await new Promise(r=>setTimeout(r,600))}return false}
+async function done(){
+  const mode=get('ft_mode','force');let card=chosen();
+  if(mode==='code'){const c=cardFromCode(code);if(!c){shake();return}card=c}
+  const ok=await send({fire:1,card,delay:+get('ft_delay','10')});
+  set('ft_last',JSON.stringify({card,t:Date.now(),ok}));
+  if(ok)shake();               /* هزّة = انبعت (متل رمز غلط) */
+  else{setTimeout(()=>{code='';drawDots();texts()},1500)}   /* ما في هزّة = ما انبعت، عيد */
+}
+/* ضغطة مطوّلة على «Emergency» = الإعدادات */
+{let t=0;const e=$('emg');const on=()=>{t=setTimeout(openSet,1000)},off=()=>clearTimeout(t);
+ e.addEventListener('touchstart',on);e.addEventListener('touchend',off);e.addEventListener('mousedown',on);e.addEventListener('mouseup',off);e.addEventListener('mouseleave',off)}
+/* ===== الإعدادات ===== */
+const VN={A:'آس',J:'الشبّ (J)',Q:'البنت (Q)',K:'الختيار (K)'};
+$('val').innerHTML=VV.map(v=>`<option value="${v}">${VN[v]||v}</option>`).join('');
+$('suit').innerHTML=SU.map(s=>`<option value="${s}">${Card.SUIT[s].s} ${Card.SUIT[s].arP}</option>`).join('');
+$('delay').innerHTML=[0,5,10,15,20,30,45,60].map(s=>`<option value="${s}">${s} ثانية</option>`).join('');
+function paintSet(){const c=Card.parse(chosen());$('val').value=c.v;$('suit').value=c.s;$('prev').innerHTML=Card.svg(chosen());
+  $('cn').innerHTML='<b>'+Card.name(chosen(),'ar')+' '+Card.SUIT[c.s].s+'</b> · '+Card.name(chosen(),'en');
+  document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===get('ft_mode','force'));
+  $('codehelp').innerHTML=get('ft_mode','force')==='code'?'آخر 4 أرقام: <b>الرقم</b> (01 آس … 10، 11 J، 12 Q، 13 K) + <b>النقشة</b> (1 ♠ بستوني · 2 ♥ كبّة · 3 ♦ ديناري · 4 ♣ سباتي). مثلاً 2 البستونة = <b>0201</b>.':'أي أرقام بتكتبها ← بترنّ هالورقة.';
+  $('delay').value=get('ft_delay','10');$('dig').value=get('ft_dig','6');$('lng').value=get('ft_lng','en');
+  const l=JSON.parse(get('ft_last','null')||'null');$('st').textContent=l?('آخر إرسال: '+Card.name(l.card,'ar')+' · '+new Date(l.t).toLocaleTimeString()+(l.ok?' ✓':' ✗ ما انبعت')):''}
+$('val').onchange=$('suit').onchange=()=>{set('ft_card',$('val').value+$('suit').value);paintSet()};
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{set('ft_mode',r.value);paintSet()});
+$('delay').onchange=()=>set('ft_delay',$('delay').value);
+$('dig').onchange=()=>{set('ft_dig',$('dig').value);code='';drawDots()};
+$('lng').onchange=()=>{set('ft_lng',$('lng').value);texts()};
+$('test').onclick=async()=>{$('st').textContent='…';const ok=await send({fire:1,card:chosen(),delay:0});$('st').textContent=ok?'✓ انبعت — شوف التلفونات':'✗ ما في إنترنت'};
+$('rst').onclick=async()=>{const ok=await send({reset:1});$('st').textContent=ok?'✓ رجعوا للانتظار':'✗ ما في إنترنت'};
+$('sess').onclick=()=>{set('ft_since',String(Date.now()));count()};
+$('close').onclick=()=>{$('set').classList.remove('on');clearInterval(ci)};
+let ci=0;function openSet(){paintSet();$('set').classList.add('on');count();clearInterval(ci);ci=setInterval(count,4000)}
+function count(){const since=+get('ft_since','0');fetch('https://ntfy.sh/'+TOPIC+'-j/json?poll=1&since=12h').then(r=>r.text()).then(t=>{const ids=new Set();
+  t.split('\n').forEach(l=>{try{const o=JSON.parse(l),m=JSON.parse(o.message);if(m.k==='join'&&(o.time*1000)>=since)ids.add(m.id)}catch(e){}});$('cnt').textContent=ids.size}).catch(()=>{})}
+drawDots();texts();
+</script></body></html>

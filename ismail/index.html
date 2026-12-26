@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000">
+<title>Ismail Ftouni · Magician</title>
+<style>
+@font-face{font-family:Taj;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700}
+@font-face{font-family:Taj;src:url(../fonts/Tajawal-Black.ttf);font-weight:900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Taj,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+/* 1) الترحيب */
+#hello{background:#000 url(photo.jpg) center top/cover no-repeat}
+#hello .bot{position:absolute;left:0;right:0;bottom:0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 35%,#000);text-align:center}
+#hello h1{font-size:27px;font-weight:900;color:#f3d27a;text-shadow:0 2px 10px #000}
+#hello p{font-size:15px;color:#ddd;margin-top:4px}
+#go{margin-top:16px;width:100%;max-width:380px;font:inherit;font-size:22px;font-weight:900;border:0;border-radius:16px;padding:16px;background:linear-gradient(#f7dc8c,#c99a2e);color:#1a1200;box-shadow:0 6px 22px rgba(243,210,122,.35)}
+/* 2) الانتظار */
+#wait{background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#wait.on{display:flex}
+#wait .big{font-size:34px;font-weight:900;line-height:1.35}
+#wait .sub{font-size:24px;color:#f3d27a;margin-top:14px;font-weight:900}
+#wait .dots{display:flex;gap:12px;justify-content:center;margin-top:26px}
+#wait .dots i{width:14px;height:14px;border-radius:50%;background:#f3d27a;animation:b 1.2s infinite ease-in-out}
+#wait .dots i:nth-child(2){animation-delay:.2s}#wait .dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{opacity:.2;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+#wait .en{font-family:system-ui,sans-serif;font-size:14px;color:#888;margin-top:30px;direction:ltr}
+/* 3) الإنذار */
+#alarm{background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#alarm.on{display:flex}
+#alarm.flash{animation:fl .35s steps(1) infinite}
+@keyframes fl{0%{background:#e00000}50%{background:#000}}
+#siren{font-size:84px;font-weight:900;letter-spacing:2px}
+#reveal{display:none;flex-direction:column;align-items:center}
+#reveal.on{display:flex}
+#cardbox{width:min(64vw,300px);perspective:900px}
+#cardbox .c{width:100%;aspect-ratio:250/350;animation:flip 1s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 30px rgba(243,210,122,.55))}
+#cardbox svg{width:100%;height:100%;display:block}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
+#cname{font-size:38px;font-weight:900;color:#f3d27a;margin-top:22px}
+#cen{font-family:system-ui,sans-serif;font-size:18px;color:#ccc;margin-top:4px;direction:ltr}
+#sig{margin-top:22px;font-size:15px;color:#999}
+</style></head><body>
+<section class="scr on" id="hello"><div class="bot">
+<h1>أهلاً وسهلاً فيكم بالسهرة 🎩</h1><p>Welcome to the show</p>
+<button id="go">ادخل · Enter</button></div></section>
+
+<section class="scr" id="wait">
+<div class="big">لا تسكّر الصفحة</div><div class="sub">استنّى المفاجأة</div>
+<div class="dots"><i></i><i></i><i></i></div>
+<div class="en">Don’t close this page · Wait for the surprise</div></section>
+
+<section class="scr" id="alarm"><div id="siren">🚨</div>
+<div id="reveal"><div id="cardbox"><div class="c" id="card"></div></div><div id="cname"></div><div id="cen"></div><div id="sig">🎩 Ismail Ftouni · Magician</div></div></section>
+
+<audio id="au" playsinline preload="auto"></audio>
+<script src="card.js"></script>
+<script>
+const TOPIC='ftouni-magic-7c3e9a51b2';
+const $=id=>document.getElementById(id);
+const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+/* صوت الإنذار: ملف WAV بينعمل هون، وبيتفعّل بكبسة «ادخل» (بيشتغل حتى لو الآيفون عالصامت لأنو ميديا) */
+function sirenWav(sec){const sr=16000,n=sr*sec,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let ph=0;for(let i=0;i<n;i++){const t=i/sr,f=650+450*(0.5+0.5*Math.sin(2*Math.PI*1.6*t));ph+=2*Math.PI*f/sr;const s=Math.sign(Math.sin(ph))*0.35+Math.sin(ph)*0.35;v.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*30000,true)}
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const au=$('au');au.src=sirenWav(5);
+let wl=null;async function awake(){try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen')}}catch(e){}}
+const ME=(()=>{try{let v=localStorage.getItem('ft_id');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('ft_id',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
+$('go').onclick=()=>{
+  au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});
+  awake();show('wait');
+  fetch('https://ntfy.sh/'+TOPIC+'-j',{method:'POST',body:JSON.stringify({k:'join',id:ME,t:Date.now()})}).catch(()=>{});
+  listen();poll();setInterval(poll,3000);
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('hello').classList.contains('on')){awake();listen();poll()}});
+/* الاستقبال */
+const seen=new Set();let timer=0,fired=0;
+function handle(raw){if(!raw||seen.has(raw.id))return;seen.add(raw.id);let m;try{m=JSON.parse(raw.message)}catch(e){return}
+  const sent=(raw.time||Date.now()/1000)*1000;
+  if(m.reset){clearTimeout(timer);stopAlarm();show('wait');return}
+  if(!m.fire)return;
+  if(Date.now()-sent>90e3)return;              /* قديم */
+  if(sent<=fired)return;fired=sent;
+  const at=sent+(m.delay||0)*1000,wait=Math.max(0,at-Date.now());
+  clearTimeout(timer);timer=setTimeout(()=>fire(m.card||'2S'),wait)}
+let es=null;function listen(){try{es&&es.close();es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse');es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(_){}}}catch(e){}}
+function poll(){fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=2m').then(r=>r.text()).then(t=>t.split('\n').forEach(l=>{if(!l.trim())return;try{const o=JSON.parse(l);if(o.event==='message'||o.message)handle(o)}catch(e){}})).catch(()=>{})}
+/* الإنذار ثم الكشف */
+let vt=0;
+function fire(code){
+  show('alarm');$('alarm').classList.add('flash');$('siren').style.display='block';$('reveal').classList.remove('on');
+  try{au.currentTime=0;au.play()}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([600,200,600,200,600,200,600])}catch(e){}
+  clearTimeout(vt);vt=setTimeout(()=>{$('alarm').classList.remove('flash');$('siren').style.display='none';
+    $('card').innerHTML=Card.svg(code);$('cname').textContent=Card.name(code,'ar')+' '+Card.SUIT[Card.parse(code).s].s;$('cen').textContent=Card.name(code,'en');
+    $('reveal').classList.remove('on');void $('reveal').offsetWidth;$('reveal').classList.add('on');
+    setTimeout(()=>{try{au.pause()}catch(e){}},1500)},3000)}
+function stopAlarm(){clearTimeout(vt);$('alarm').classList.remove('flash');try{au.pause()}catch(e){}}
+window.__ft={fire,handle};
+</script></body></html>
