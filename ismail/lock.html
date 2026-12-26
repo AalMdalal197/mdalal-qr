@@ -80,7 +80,7 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 <div class="row" style="margin-top:14px"><button class="btn" id="close">✓ رجوع لشاشة القفل</button></div>
 </section>
 
-<script src="card.js?v=3"></script>
+<script src="card.js?v=4"></script>
 <script>
 const TOPIC='ftouni-magic-7c3e9a51b2';
 const $=id=>document.getElementById(id);
@@ -103,16 +103,17 @@ function shake(){const el=$('dots');el.classList.remove('shake');void el.offsetW
 const SU=['S','H','D','C'],VV=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>=1&&v<=13&&s>=1&&s<=4)return VV[v-1]+SU[s-1];return null}
 function chosen(){return get('ft_card','2S')}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 async function send(body){for(let i=0;i<3;i++){try{const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify(body)});if(r.ok)return true}catch(e){}await new Promise(r=>setTimeout(r,600))}return false}
 /* آخر رقم = الورقة: 1 آس … 9، و0 = جوكر. النقشة من الإعدادات (الجاهز ♠) */
 function cardFromLast(c){const d=c.slice(-1);if(d==='0')return 'JK';return (d==='1'?'A':d)+get('ft_suit','S')}
 async function done(){
-  const mode=get('ft_mode2','last');let card=chosen();
+  const mode=get('ft_mode3','force');let card=chosen();
   if(mode==='last')card=cardFromLast(code);
   const ok=await send({fire:1,card,delay:+get('ft_delay','10')});
   set('ft_last',JSON.stringify({card,t:Date.now(),ok}));
-  if(ok)shake();               /* هزّة = انبعت (متل رمز غلط) */
-  else{setTimeout(()=>{code='';drawDots();texts()},1500)}   /* ما في هزّة = ما انبعت، عيد */
+  if(ok){shake();vib([60,80,60])}   /* هزّة + رجّتين (أندرويد) = انبعت */
+  else{vib(500);setTimeout(()=>{code='';drawDots();texts()},1500)}   /* رجّة طويلة = ما انبعت */   /* ما في هزّة = ما انبعت، عيد */
 }
 /* ضغطة مطوّلة على «Emergency» = الإعدادات */
 {let t=0;const e=$('emg');const on=()=>{t=setTimeout(openSet,1000)},off=()=>clearTimeout(t);
@@ -124,12 +125,12 @@ $('suit').innerHTML=SU.map(s=>`<option value="${s}">${Card.SUIT[s].s} ${Card.SUI
 $('delay').innerHTML=[0,5,10,15,20,30,45,60].map(s=>`<option value="${s}">${s} ثانية</option>`).join('');
 function paintSet(){const c=Card.parse(chosen());$('val').value=c.v;$('suit').value=c.s;$('prev').innerHTML=Card.svg(chosen());
   $('cn').innerHTML='<b>'+Card.name(chosen(),'ar')+' '+Card.SUIT[c.s].s+'</b> · '+Card.name(chosen(),'en');
-  document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===get('ft_mode2','last'));$('lsuit').value=get('ft_suit','S');
-  $('codehelp').innerHTML=get('ft_mode2','last')==='last'?'مثلاً <b>1342</b> ← آخر رقم 2 ← <b>2 '+Card.SUIT[get('ft_suit','S')].ar+'</b>. و<b>7390</b> ← <b>الجوكر</b>.':'أي أرقام بتكتبها ← بترنّ الورقة يلي فوق.';
+  document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===get('ft_mode3','force'));$('lsuit').value=get('ft_suit','S');
+  $('codehelp').innerHTML=get('ft_mode3','force')==='last'?'مثلاً <b>1342</b> ← آخر رقم 2 ← <b>2 '+Card.SUIT[get('ft_suit','S')].ar+'</b>. و<b>7390</b> ← <b>الجوكر</b>.':'أي أرقام بتكتبها ← بترنّ الورقة يلي فوق.';
   $('delay').value=get('ft_delay','10');$('dig').value=get('ft_dig2','4');$('lng').value=get('ft_lng','en');
   const l=JSON.parse(get('ft_last','null')||'null');$('st').textContent=l?('آخر إرسال: '+Card.name(l.card,'ar')+' · '+new Date(l.t).toLocaleTimeString()+(l.ok?' ✓':' ✗ ما انبعت')):''}
 $('val').onchange=$('suit').onchange=()=>{set('ft_card',$('val').value+$('suit').value);paintSet()};
-document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{set('ft_mode2',r.value);paintSet()});
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{set('ft_mode3',r.value);paintSet()});
 $('lsuit').innerHTML=SU.map(s=>`<option value="${s}">${Card.SUIT[s].s} ${Card.SUIT[s].arP}</option>`).join('');$('lsuit').onchange=()=>{set('ft_suit',$('lsuit').value);paintSet()};
 $('delay').onchange=()=>set('ft_delay',$('delay').value);
 $('dig').onchange=()=>{set('ft_dig2',$('dig').value);code='';drawDots()};
