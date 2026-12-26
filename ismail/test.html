@@ -5,20 +5,24 @@
 <style>body{background:#000;color:#fff;font-family:system-ui,sans-serif;font-size:20px;padding:24px;line-height:1.7}
 .r{padding:12px 16px;border-radius:12px;margin:10px 0;background:#222}.ok{background:#0b5d1e}.no{background:#7a1010}
 button{font:inherit;font-size:22px;width:100%;padding:16px;border:0;border-radius:14px;background:#f3d27a;color:#000;font-weight:800}</style></head><body>
-<h2>🔧 فحص الاتصال</h2>
+<h2>🔧 فحص الاتصال (الطريقة الجديدة)</h2>
 <button id="go">ابدأ الفحص</button>
 <div id="out"></div>
+<script src="relay.js?v=1"></script>
 <script>
-const T='ftouni-magic-7c3e9a51b2-test';
 const out=document.getElementById('out');
 const line=(ok,t)=>{const d=document.createElement('div');d.className='r '+(ok?'ok':'no');d.textContent=(ok?'✅ ':'❌ ')+t;out.appendChild(d)};
 document.getElementById('go').onclick=async()=>{
-  out.innerHTML='';const id=Math.random().toString(36).slice(2,8);
-  line(true,'المتصفح: '+navigator.userAgent.slice(0,60));
-  try{const r=await fetch('https://ntfy.sh/'+T,{method:'POST',body:'ping-'+id});line(r.ok,'إرسال: '+r.status)}catch(e){line(false,'إرسال فشل: '+e.message)}
-  try{const r=await fetch('https://ntfy.sh/'+T+'/publish?message='+encodeURIComponent('get-'+id));line(r.ok,'إرسال (طريقة 2): '+r.status)}catch(e){line(false,'إرسال (طريقة 2) فشل: '+e.message)}
-  try{await fetch('https://ntfy.sh/'+T+'/publish?message='+encodeURIComponent('nc-'+id),{mode:'no-cors'});line(true,'إرسال (طريقة 3): تمّ')}catch(e){line(false,'إرسال (طريقة 3) فشل: '+e.message)}
-  await new Promise(r=>setTimeout(r,1200));
-  try{const r=await fetch('https://ntfy.sh/'+T+'/json?poll=1&since=5m');const t=await r.text();[['ping-','1'],['get-','2'],['nc-','3']].forEach(([k,n])=>line(t.includes(k+id),'استقبال طريقة '+n+': '+(t.includes(k+id)?'وصلت':'ما وصلت')))}catch(e){line(false,'استقبال فشل: '+e.message)}
+  out.innerHTML='';line(true,'… عم يفحص (10 ثواني)');
+  let got=false;const id=Math.random().toString(36).slice(2,8);
+  try{await Relay.connect()}catch(e){out.innerHTML='';line(false,'ما قدر يحمّل المكتبة');return}
+  Relay.on('test',m=>{if(m.id===id)got=true});
+  await new Promise(r=>setTimeout(r,3000));
+  const st=Relay.status();
+  const ok=await Relay.send('test',{id},6000);
+  await new Promise(r=>setTimeout(r,2000));
+  out.innerHTML='';
+  ['سيرفر 1','سيرفر 2','سيرفر 3'].forEach((n,i)=>line(!!st[i],n+(st[i]?': متّصل':': مش متّصل')));
+  line(ok,'إرسال: '+(ok?'تمّ':'فشل'));line(got,'استقبال: '+(got?'وصلت ✓ — الخدعة رح تشتغل':'ما وصلت'));
 };
 </script></body></html>

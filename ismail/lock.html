@@ -69,7 +69,7 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
  <span class="small">لغة القفل:</span><select id="lng"><option value="en">English</option><option value="ar">عربي</option></select></div>
 </div>
 <div class="card"><h3>📱 التلفونات الجاهزة</h3>
- <div class="row"><div class="big" id="cnt">0</div><div class="small">فاتحين الصفحة وكبسوا «ادخل» (من أول جلسة جديدة)</div></div>
+ <div class="row"><div class="big" id="cnt">0</div><div class="small">فاتحين الصفحة هلّق (بيتحدّث كل 20 ثانية)</div></div>
  <div class="row" style="margin-top:8px"><button class="btn g" id="sess">↺ جلسة جديدة</button></div>
 </div>
 <div class="card"><h3>🧪 تجربة</h3>
@@ -81,6 +81,7 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 </section>
 
 <script src="card.js?v=5"></script>
+<script src="relay.js?v=1"></script>
 <script>
 const TOPIC='ftouni-magic-7c3e9a51b2';
 const $=id=>document.getElementById(id);
@@ -105,9 +106,8 @@ function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>
 function chosen(){return get('ft_card','2S')}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 /* إرسال بطريقة GET (بعض الشبكات/المتصفحات بتمنع POST) */
-async function send(body){const u='https://ntfy.sh/'+TOPIC+'/publish?message='+encodeURIComponent(JSON.stringify(body));
-  for(let i=0;i<3;i++){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return true}catch(e){}
-    try{await fetch(u,{mode:'no-cors',cache:'no-store'});return true}catch(e){}await new Promise(r=>setTimeout(r,600))}return false}
+async function send(body){try{return await Relay.send('fire',body,7000)}catch(e){return false}}
+const JOIN={};Relay.connect().then(()=>Relay.on('join',m=>{if(m.id)JOIN[m.id]=Date.now()})).catch(()=>{});
 /* آخر رقم = الورقة: 1 آس … 9، و0 = جوكر. النقشة من الإعدادات (الجاهز ♠) */
 function cardFromLast(c){const d=c.slice(-1);if(d==='0')return 'JK';return (d==='1'?'A':d)+get('ft_suit','S')}
 async function done(){
@@ -143,7 +143,6 @@ $('rst').onclick=async()=>{const ok=await send({reset:1});$('st').textContent=ok
 $('sess').onclick=()=>{set('ft_since',String(Date.now()));count()};
 $('close').onclick=()=>{$('set').classList.remove('on');clearInterval(ci)};
 let ci=0;function openSet(){paintSet();$('set').classList.add('on');count();clearInterval(ci);ci=setInterval(count,4000)}
-function count(){const since=+get('ft_since','0');fetch('https://ntfy.sh/'+TOPIC+'-j/json?poll=1&since=12h').then(r=>r.text()).then(t=>{const ids=new Set();
-  t.split('\n').forEach(l=>{try{const o=JSON.parse(l),m=JSON.parse(o.message);if(m.k==='join'&&(o.time*1000)>=since)ids.add(m.id)}catch(e){}});$('cnt').textContent=ids.size}).catch(()=>{})}
+function count(){const now=Date.now();$('cnt').textContent=Object.values(JOIN).filter(t=>now-t<60000).length}
 drawDots();texts();
 </script></body></html>
