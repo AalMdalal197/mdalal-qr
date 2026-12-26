@@ -16,6 +16,9 @@ document.getElementById('go').onclick=async()=>{
   out.innerHTML='';const id=Math.random().toString(36).slice(2,8);
   line(true,'المتصفح: '+navigator.userAgent.slice(0,60));
   try{const r=await fetch('https://ntfy.sh/'+T,{method:'POST',body:'ping-'+id});line(r.ok,'إرسال: '+r.status)}catch(e){line(false,'إرسال فشل: '+e.message)}
-  try{const r=await fetch('https://ntfy.sh/'+T+'/json?poll=1&since=5m');const t=await r.text();line(t.includes('ping-'+id),'استقبال: '+(t.includes('ping-'+id)?'وصلت الرسالة':'ما وصلت ('+r.status+')'))}catch(e){line(false,'استقبال فشل: '+e.message)}
+  try{const r=await fetch('https://ntfy.sh/'+T+'/publish?message='+encodeURIComponent('get-'+id));line(r.ok,'إرسال (طريقة 2): '+r.status)}catch(e){line(false,'إرسال (طريقة 2) فشل: '+e.message)}
+  try{await fetch('https://ntfy.sh/'+T+'/publish?message='+encodeURIComponent('nc-'+id),{mode:'no-cors'});line(true,'إرسال (طريقة 3): تمّ')}catch(e){line(false,'إرسال (طريقة 3) فشل: '+e.message)}
+  await new Promise(r=>setTimeout(r,1200));
+  try{const r=await fetch('https://ntfy.sh/'+T+'/json?poll=1&since=5m');const t=await r.text();[['ping-','1'],['get-','2'],['nc-','3']].forEach(([k,n])=>line(t.includes(k+id),'استقبال طريقة '+n+': '+(t.includes(k+id)?'وصلت':'ما وصلت')))}catch(e){line(false,'استقبال فشل: '+e.message)}
 };
 </script></body></html>

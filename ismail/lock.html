@@ -80,7 +80,7 @@ label.op{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}
 <div class="row" style="margin-top:14px"><button class="btn" id="close">✓ رجوع لشاشة القفل</button></div>
 </section>
 
-<script src="card.js?v=4"></script>
+<script src="card.js?v=5"></script>
 <script>
 const TOPIC='ftouni-magic-7c3e9a51b2';
 const $=id=>document.getElementById(id);
@@ -104,7 +104,10 @@ const SU=['S','H','D','C'],VV=['A','2','3','4','5','6','7','8','9','10','J','Q',
 function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>=1&&v<=13&&s>=1&&s<=4)return VV[v-1]+SU[s-1];return null}
 function chosen(){return get('ft_card','2S')}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-async function send(body){for(let i=0;i<3;i++){try{const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify(body)});if(r.ok)return true}catch(e){}await new Promise(r=>setTimeout(r,600))}return false}
+/* إرسال بطريقة GET (بعض الشبكات/المتصفحات بتمنع POST) */
+async function send(body){const u='https://ntfy.sh/'+TOPIC+'/publish?message='+encodeURIComponent(JSON.stringify(body));
+  for(let i=0;i<3;i++){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return true}catch(e){}
+    try{await fetch(u,{mode:'no-cors',cache:'no-store'});return true}catch(e){}await new Promise(r=>setTimeout(r,600))}return false}
 /* آخر رقم = الورقة: 1 آس … 9، و0 = جوكر. النقشة من الإعدادات (الجاهز ♠) */
 function cardFromLast(c){const d=c.slice(-1);if(d==='0')return 'JK';return (d==='1'?'A':d)+get('ft_suit','S')}
 async function done(){

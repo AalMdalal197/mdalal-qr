@@ -54,7 +54,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Taj,system-ui,sans-
 <div id="reveal"><div id="cardbox"><div class="c" id="card"></div></div><div id="cname"></div><div id="cen"></div><div id="sig">🎩 Ismail Ftouni · Magician</div></div></section>
 
 <audio id="au" playsinline preload="auto"></audio>
-<script src="card.js?v=4"></script>
+<script src="card.js?v=5"></script>
 <script>
 const TOPIC='ftouni-magic-7c3e9a51b2';
 const $=id=>document.getElementById(id);
@@ -71,7 +71,7 @@ const ME=(()=>{try{let v=localStorage.getItem('ft_id');if(!v){v=Math.random().to
 $('go').onclick=()=>{
   au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});
   awake();show('wait');
-  fetch('https://ntfy.sh/'+TOPIC+'-j',{method:'POST',body:JSON.stringify({k:'join',id:ME,t:Date.now()})}).catch(()=>{});
+  {const u='https://ntfy.sh/'+TOPIC+'-j/publish?message='+encodeURIComponent(JSON.stringify({k:'join',id:ME,t:Date.now()}));fetch(u).catch(()=>fetch(u,{mode:'no-cors'}).catch(()=>{}))}
   listen();poll();setInterval(poll,3000);
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('hello').classList.contains('on')){awake();listen();poll()}});
