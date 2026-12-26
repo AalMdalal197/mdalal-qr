@@ -120,7 +120,10 @@ function shake(){const el=$('dots');el.classList.remove('shake');void el.offsetW
 const SU=['S','H','D','C'],VV=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function cardFromCode(c){const t=c.slice(-4),v=+t.slice(0,2),s=+t.slice(2);if(v>=1&&v<=13&&s>=1&&s<=4)return VV[v-1]+SU[s-1];return null}
 function chosen(){return get('ft_card','2S')}
-const APPS={wa:'whatsapp://',fb:'fb://feed'};
+/* أندرويد: intent (Chrome ما بيفتح whatsapp:// لحالو) · آيفون: رابط عام بيفتح التطبيق */
+const AND=/Android/i.test(navigator.userAgent);
+const APPS=AND?{wa:'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end',fb:'intent://#Intent;package=com.facebook.katana;end'}
+              :{wa:'https://wa.me/',fb:'fb://feed'};
 /* «الشاشة الرئيسية» الوهمية: صورة الشاشة الرئيسية الحقيقية (بتنحط بالإعدادات) أو شاشة جاهزة */
 function openHome(){const img=get('ft_home','');const h=$('home');
   if(img){h.style.backgroundImage='url('+img+')';h.classList.add('img')}else{h.style.backgroundImage='';h.classList.remove('img')}
@@ -139,7 +142,7 @@ async function done(){
   const ok=await send({fire:1,card,delay:+get('ft_delay','10')});
   set('ft_last',JSON.stringify({card,t:Date.now(),ok}));
   if(ok){vib([60,80,60]);const a=get('ft_after3','wa');code='';drawDots();texts();
-    if(a==='home')openHome();else if(APPS[a])setTimeout(()=>{location.href=APPS[a]},250);else shake()}
+    if(a==='home')openHome();else if(APPS[a])location.href=APPS[a];else shake()}
   else{vib(500);setTimeout(()=>{code='';drawDots();texts()},1500)}   /* رجّة طويلة = ما انبعت */   /* ما في هزّة = ما انبعت، عيد */
 }
 /* ضغطة مطوّلة على «Emergency» = الإعدادات */
